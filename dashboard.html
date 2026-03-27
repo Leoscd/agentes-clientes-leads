@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoyLeo AI — Email Marketing Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --yellow: #FFD700;
+    --yellow-dim: #3a3000;
+    --text: #e8e8e0;
+    --muted: #666;
+    --green: #4ade80;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 48px 1fr;
+    grid-template-columns: 1fr;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+  }
+
+  .logo {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--yellow);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--muted); font-weight: 400; }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .header-stats {
+    margin-left: auto;
+    display: flex;
+    gap: 20px;
+  }
+
+  .stat {
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .stat strong {
+    display: block;
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    overflow: hidden;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-label {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-right: 4px;
+  }
+
+  .btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: #000;
+    border-color: var(--yellow);
+    font-weight: 500;
+  }
+
+  .btn-primary:hover {
+    background: #e6c200;
+    color: #000;
+    border-color: #e6c200;
+  }
+
+  .btn-danger {
+    border-color: #3a1a1a;
+    color: var(--red);
+  }
+
+  .btn-danger:hover {
+    border-color: var(--red);
+    background: #1a0a0a;
+  }
+
+  .separator { flex: 1; }
+
+  .filter-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* LEADS TABLE */
+  .table-wrap {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  th {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: var(--font-head);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1a1a1a;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: #131313; }
+
+  tr.selected td { background: var(--yellow-dim); }
+
+  .checkbox-cell { width: 32px; }
+
+  input[type="checkbox"] {
+    accent-color: var(--yellow);
+    cursor: pointer;
+    width: 13px; height: 13px;
+  }
+
+  .lead-name {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .lead-company { color: var(--muted); font-size: 12px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-nuevo { background: #1a1a2e; color: var(--blue); border: 1px solid #1e2a4a; }
+  .badge-contactado { background: var(--yellow-dim); color: var(--yellow); border: 1px solid #4a3a00; }
+  .badge-respondio { background: #0a2a1a; color: var(--green); border: 1px solid #0a3a1a; }
+  .badge-descartado { background: #2a0a0a; color: var(--red); border: 1px solid #3a1010; }
+
+  .source-icon {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .score-track {
+    width: 48px; height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    background: var(--yellow);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .score-num { font-size: 11px; color: var(--muted); min-width: 24px; }
+
+  /* BULK ACTION BAR */
+  .bulk-bar {
+    display: none;
+    padding: 10px 16px;
+    background: var(--yellow-dim);
+    border-top: 1px solid #4a3a00;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bulk-bar.active { display: flex; }
+  .bulk-count { color: var(--yellow); font-size: 12px; font-weight: 500; }
+
+  /* RIGHT PANEL — CHAT */
+  .right-panel {
+    display: grid;
+    grid-template-rows: 48px 1fr auto;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chat-header-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .chat-header-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .chat-messages {
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .message {
+    max-width: 100%;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message-agent {
+    align-self: flex-start;
+  }
+
+  .message-user {
+    align-self: flex-end;
+  }
+
+  .message-bubble {
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .message-agent .message-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 3px;
+  }
+
+  .message-user .message-bubble {
+    background: var(--yellow);
+    color: #000;
+    font-weight: 500;
+    border-bottom-right-radius: 3px;
+  }
+
+  .message-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    padding: 0 2px;
+  }
+
+  .message-agent .message-label { text-align: left; }
+  .message-user .message-label { text-align: right; }
+
+  /* Command chips */
+  .chips {
+    padding: 0 16px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .chip:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+    background: var(--yellow-dim);
+  }
+
+  .chat-input-wrap {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    resize: none;
+    height: 36px;
+  }
+
+  .chat-input:focus { border-color: var(--yellow); }
+
+  .chat-send {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--yellow);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .chat-send:hover { background: #e6c200; }
+
+  .chat-send svg { width: 14px; height: 14px; }
+
+  /* LOG overlay */
+  .log-panel {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 380px;
+    height: 160px;
+    background: #0a0a0a;
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    overflow-y: auto;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    z-index: 100;
+  }
+
+  .log-panel.active { display: block; }
+  .log-line { padding: 2px 0; color: var(--muted); }
+  .log-line.ok { color: var(--green); }
+  .log-line.warn { color: var(--yellow); }
+  .log-line.err { color: var(--red); }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 12px;
+    color: var(--muted);
+  }
+
+  .empty-icon {
+    font-size: 32px;
+    opacity: 0.3;
+  }
+
+  .empty-text { font-family: var(--font-head); font-size: 13px; }
+  .empty-sub { font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SoyLeo<span>/</span>AI <span style="font-size:11px;margin-left:4px">email suite</span></div>
+  <div class="status-pill"><span class="dot"></span>sistema activo</div>
+  <div class="header-stats">
+    <div class="stat"><strong id="total-leads">0</strong>leads totales</div>
+    <div class="stat"><strong id="enviados">0</strong>enviados</div>
+    <div class="stat"><strong id="respondieron">0</strong>respondieron</div>
+  </div>
+</header>
+
+<div id="agent-status-bar" style="background:#1a1a1a;border-bottom:1px solid #333;padding:6px 24px;display:flex;gap:24px;font-size:11px;font-family:monospace;">
+  <span id="status-scraper">○ Scraper — inactivo</span>
+  <span id="status-enricher">○ Enricher — inactivo</span>
+  <span id="status-redactor">○ Redactor — inactivo</span>
+  <span id="status-sender">○ Sender — inactivo</span>
+</div>
+
+<main>
+
+  <!-- LEFT: LEADS -->
+  <div class="left-panel">
+    <div class="toolbar">
+      <span class="toolbar-label">Leads</span>
+      <button class="btn btn-primary" onclick="agentCmd('buscar leads en google arquitectura Argentina')">+ Buscar leads</button>
+      <button class="btn" onclick="agentCmd('enriquecer leads nuevos')">Enriquecer</button>
+      <button class="btn" onclick="agentCmd('generar emails para leads seleccionados')">Generar emails</button>
+      <div class="separator"></div>
+      <select class="filter-select" onchange="filterLeads(this.value)">
+        <option value="todos">Todos los paises</option>
+        <option value="AR">Argentina</option>
+        <option value="CL">Chile</option>
+        <option value="UY">Uruguay</option>
+        <option value="PY">Paraguay</option>
+        <option value="ES">España</option>
+      </select>
+      <select class="filter-select" onchange="filterStatus(this.value)">
+        <option value="todos">Todos los estados</option>
+        <option value="nuevo">Nuevo</option>
+        <option value="contactado">Contactado</option>
+        <option value="respondio">Respondio</option>
+      </select>
+      <button class="btn" onclick="toggleLog()" title="Ver log">&#9654; log</button>
+    </div>
+
+    <div class="table-wrap" id="table-wrap">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">&#9678;</div>
+        <div class="empty-text">Sin leads todavia</div>
+        <div class="empty-sub">Escribi "buscar leads" en el chat o usá el boton</div>
+      </div>
+
+      <table id="leads-table" style="display:none">
+        <thead>
+          <tr>
+            <th class="checkbox-cell"><input type="checkbox" id="check-all" onchange="toggleAll(this)"></th>
+            <th>Nombre / Estudio</th>
+            <th>Email</th>
+            <th>Pais</th>
+            <th>Fuente</th>
+            <th>Estado</th>
+            <th>Score</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+    </div>
+
+    <div class="bulk-bar" id="bulk-bar">
+      <span class="bulk-count" id="bulk-count">0 seleccionados</span>
+      <button class="btn btn-primary" onclick="agentCmd('enviar emails a leads seleccionados')">Enviar emails</button>
+      <button class="btn" onclick="agentCmd('generar preview de emails para seleccionados')">Preview</button>
+      <button class="btn" onclick="agentCmd('exportar seleccionados a CSV')">Exportar CSV</button>
+      <button class="btn btn-danger" onclick="deselectAll()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: CHAT -->
+  <div class="right-panel">
+    <div class="chat-header">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--yellow)"></div>
+      <div class="chat-header-title">Agente Dev</div>
+      <div class="chat-header-sub">interlocutor</div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="message message-agent">
+        <div class="message-label">agente</div>
+        <div class="message-bubble">
+          Hola Leo. Sistema listo.<br><br>
+          Puedo buscar leads, generar emails personalizados, filtrar por pais, armar secuencias o enviarte un preview antes de disparar.<br><br>
+          Que hacemos primero?
+        </div>
+      </div>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip" onclick="sendChip(this)">buscar leads Argentina</button>
+      <button class="chip" onclick="sendChip(this)">buscar leads España</button>
+      <button class="chip" onclick="sendChip(this)">generar emails</button>
+      <button class="chip" onclick="sendChip(this)">ver estadisticas</button>
+      <button class="chip" onclick="sendChip(this)">exportar CSV</button>
+    </div>
+
+    <div class="chat-input-wrap">
+      <textarea class="chat-input" id="chat-input" placeholder="Escribi una orden..." rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+      <button class="chat-send" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<!-- LOG PANEL -->
+<div class="log-panel" id="log-panel">
+  <div class="log-line ok">[sistema] dashboard iniciado</div>
+</div>
+
+<script>
+// ---- DATOS DE PRUEBA ----
+const DEMO_LEADS = [
+  { id:1, nombre:"Martin Gonzalez", empresa:"Estudio MG Arquitectura", email:"contacto@estudiomg.com.ar", pais:"AR", fuente:"Google", estado:"nuevo", score:0.85 },
+  { id:2, nombre:"Valentina Rios", empresa:"RV Arquitectos", email:"info@rvarquitectos.cl", pais:"CL", fuente:"Instagram", estado:"nuevo", score:0.72 },
+  { id:3, nombre:"Carlos Medina", empresa:"Medina & Asociados", email:"carlos@medinaasociados.es", pais:"ES", fuente:"Google", estado:"contactado", score:0.60 },
+  { id:4, nombre:"Sofia Perez", empresa:"SP Diseno", email:"sofi@spdiseno.com.uy", pais:"UY", fuente:"LinkedIn", estado:"respondio", score:0.95 },
+  { id:5, nombre:"Andres Vila", empresa:"Vila Estudio", email:"andres@vilaestudio.com.ar", pais:"AR", fuente:"Google", estado:"nuevo", score:0.78 },
+];
+
+let leads = [];
+let selected = new Set();
+
+function renderLeads(data) {
+  const tbody = document.getElementById('leads-body');
+  const table = document.getElementById('leads-table');
+  const empty = document.getElementById('empty-state');
+
+  tbody.innerHTML = '';
+
+  if (data.length === 0) {
+    table.style.display = 'none';
+    empty.style.display = 'flex';
+    return;
+  }
+
+  table.style.display = 'table';
+  empty.style.display = 'none';
+
+  data.forEach(lead => {
+    const tr = document.createElement('tr');
+    if (selected.has(lead.id)) tr.classList.add('selected');
+    tr.innerHTML = `
+      <td class="checkbox-cell"><input type="checkbox" ${selected.has(lead.id)?'checked':''} onchange="toggleSelect(${lead.id}, this)"></td>
+      <td>
+        <div class="lead-name">${lead.nombre}</div>
+        <div class="lead-company">${lead.empresa}</div>
+      </td>
+      <td style="color:var(--muted);font-size:12px">${lead.email}</td>
+      <td><span class="badge badge-nuevo" style="font-size:10px">${lead.pais}</span></td>
+      <td><span class="source-icon">${lead.fuente}</span></td>
+      <td><span class="badge badge-${lead.estado}">${lead.estado}</span></td>
+      <td>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill" style="width:${lead.score*100}%"></div></div>
+          <span class="score-num">${Math.round(lead.score*100)}</span>
+        </div>
+      </td>
+      <td>
+        <button class="btn" style="padding:3px 8px;font-size:11px" onclick="previewEmail(${lead.id})">email</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('total-leads').textContent = leads.length;
+  updateBulkBar();
+}
+
+function toggleSelect(id, cb) {
+  if (cb.checked) selected.add(id);
+  else selected.delete(id);
+  const tr = cb.closest('tr');
+  tr.classList.toggle('selected', cb.checked);
+  updateBulkBar();
+}
+
+function toggleAll(masterCb) {
+  leads.forEach(l => {
+    if (masterCb.checked) selected.add(l.id);
+    else selected.delete(l.id);
+  });
+  renderLeads(leads);
+}
+
+function deselectAll() {
+  selected.clear();
+  renderLeads(leads);
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('bulk-bar');
+  const count = document.getElementById('bulk-count');
+  bar.classList.toggle('active', selected.size > 0);
+  count.textContent = `${selected.size} seleccionado${selected.size !== 1 ? 's' : ''}`;
+}
+
+function filterLeads(pais) {
+  const filtered = pais === 'todos' ? leads : leads.filter(l => l.pais === pais);
+  renderLeads(filtered);
+}
+
+function filterStatus(estado) {
+  const filtered = estado === 'todos' ? leads : leads.filter(l => l.estado === estado);
+  renderLeads(filtered);
+}
+
+// ---- CHAT ----
+function addMessage(text, role) {
+  const container = document.getElementById('chat-messages');
+  const msg = document.createElement('div');
+  msg.className = `message message-${role}`;
+  msg.innerHTML = `
+    <div class="message-label">${role === 'agent' ? 'agente' : 'vos'}</div>
+    <div class="message-bubble">${text}</div>
+  `;
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addLog(text, type = '') {
+  const log = document.getElementById('log-panel');
+  const line = document.createElement('div');
+  line.className = `log-line ${type}`;
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  agentCmd(text);
+}
+
+function sendChip(btn) {
+  agentCmd(btn.textContent);
+}
+
+function agentCmd(cmd) {
+  addMessage(cmd, 'user');
+  addLog(`orden recibida: "${cmd}"`, 'warn');
+
+  setTimeout(() => {
+    processCommand(cmd.toLowerCase());
+  }, 600);
+}
+
+async function processCommand(cmd) {
+  try {
+    await fetch('/api/command', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: cmd, selected_leads: [...(selected || [])]})
+    });
+  } catch(e) {
+    addLog('error: no se pudo conectar al backend', 'err');
+  }
+}
+
+function previewEmail(id) {
+  const lead = leads.find(l => l.id === id);
+  if (!lead) return;
+  addMessage(`Preview email para ${lead.nombre}:<br><br><em>Asunto: Hola ${lead.nombre.split(' ')[0]}, te cuento algo rapido</em><br><br>Hola ${lead.nombre.split(' ')[0]}, como estas!? Mi nombre es Leo Diaz, soy arquitecto como vos pero con un expertis especial: tambien soy cientifico de datos e ingeniero en machine learning...<br><br>[En produccion: email completo generado por Claude API usando SERVICE_PROFILE.md]`, 'agent');
+}
+
+function toggleLog() {
+  document.getElementById('log-panel').classList.toggle('active');
+}
+
+function updateAgentStatus(agent, status, detail) {
+  const el = document.getElementById(`status-${agent}`);
+  if (!el) return;
+  const icon = status === 'activo' ? '●' : status === 'error' ? '✗' : '○';
+  const color = status === 'activo' ? '#FFD700' : status === 'error' ? '#ff4444' : '#666';
+  el.style.color = color;
+  el.textContent = `${icon} ${agent.charAt(0).toUpperCase() + agent.slice(1)} — ${status}${detail ? ': ' + detail : ''}`;
+}
+
+async function loadLeads() {
+  try {
+    const res = await fetch('/api/leads');
+    if (res.ok) { leads = await res.json(); renderLeads(leads); }
+    else renderLeads(DEMO_LEADS);
+  } catch { renderLeads(DEMO_LEADS); }
+}
+document.addEventListener('DOMContentLoaded', loadLeads);
+
+const ws = new WebSocket('ws://localhost:8000/ws');
+ws.onmessage = (event) => {
+  const msg = JSON.parse(event.data);
+  if (msg.type === 'log') addLog(msg.text, msg.level || 'info');
+  if (msg.type === 'chat') addMessage(msg.text, 'agent');
+  if (msg.type === 'leads_update') { leads = msg.data; renderLeads(leads); }
+  if (msg.type === 'chips_update') updateChips(msg.chips);
+  if (msg.type === 'stats') updateStats(msg.data);
+  if (msg.type === 'agent_status') updateAgentStatus(msg.agent, msg.status, msg.detail);
+};
+ws.onerror = () => addLog('WebSocket desconectado — modo offline', 'warn');
+</script>
+</body>
+</html>
