@@ -94,6 +94,18 @@ async def insert_email(email: dict) -> int:
         return cursor.lastrowid
 
 
+async def delete_leads(lead_ids: list = None):
+    async with aiosqlite.connect(DB_PATH) as db:
+        if not lead_ids:
+            await db.execute("DELETE FROM emails WHERE lead_id IN (SELECT id FROM leads)")
+            await db.execute("DELETE FROM leads")
+        else:
+            placeholders = ",".join("?" * len(lead_ids))
+            await db.execute(f"DELETE FROM emails WHERE lead_id IN ({placeholders})", lead_ids)
+            await db.execute(f"DELETE FROM leads WHERE id IN ({placeholders})", lead_ids)
+        await db.commit()
+
+
 async def get_emails(lead_id: int = None, enviado: bool = None):
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
@@ -108,3 +120,12 @@ async def get_emails(lead_id: int = None, enviado: bool = None):
         async with db.execute(query, params) as cursor:
             rows = await cursor.fetchall()
             return [dict(row) for row in rows]
+
+
+async def update_email(email_id: int, asunto: str, cuerpo: str):
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            "UPDATE emails SET asunto = ?, cuerpo = ? WHERE id = ?",
+            (asunto, cuerpo, email_id)
+        )
+        await db.commit()

@@ -45,6 +45,7 @@ No agregues explicaciones fuera del JSON."""
 
 class ReplyHandlerAgent(BaseAgent):
     name = "reply_handler"
+    task_type = "reply"
 
     # ------------------------------------------------------------------
     # Autenticación Gmail (idéntica a sender.py)
@@ -88,7 +89,7 @@ class ReplyHandlerAgent(BaseAgent):
     async def _clasificar_respuesta(
         self, from_email: str, asunto: str, cuerpo: str
     ) -> dict:
-        """Llama a Gemini para clasificar la respuesta y parsea el JSON devuelto."""
+        """Llama al LLM (Groq via call_llm) para clasificar la respuesta y parsea el JSON devuelto."""
         cuerpo_truncado = cuerpo[:2000] if len(cuerpo) > 2000 else cuerpo
 
         prompt = (
@@ -98,10 +99,10 @@ class ReplyHandlerAgent(BaseAgent):
         )
 
         try:
-            raw = await self.call_gemini(prompt, system=_SYSTEM_CLASIFICADOR)
+            raw = await self.call_llm(prompt, system=_SYSTEM_CLASIFICADOR, task_type="reply")
         except Exception as e:
-            await self.log(f"error al llamar a Gemini para {from_email}: {e}", "err")
-            return {"clasificacion": "OTRO", "intencion": "Error al clasificar con Gemini."}
+            await self.log(f"error al llamar al LLM para {from_email}: {e}", "err")
+            return {"clasificacion": "OTRO", "intencion": "Error al clasificar con el LLM."}
 
         return self._parsear_json_clasificacion(raw)
 
@@ -119,7 +120,7 @@ class ReplyHandlerAgent(BaseAgent):
                 "intencion": data.get("intencion", ""),
             }
         except json.JSONDecodeError:
-            return {"clasificacion": "OTRO", "intencion": "No se pudo parsear la respuesta de Gemini."}
+            return {"clasificacion": "OTRO", "intencion": "No se pudo parsear la respuesta del LLM."}
 
     # ------------------------------------------------------------------
     # Guardar alerta en data/alertas_pendientes.json

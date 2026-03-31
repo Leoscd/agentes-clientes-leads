@@ -1,8 +1,11 @@
-import asyncio
+"""
+scraper.py
+Busca estudios de arquitectura usando Groq compound-beta (Brave Search integrado).
+Reemplaza la dependencia de googlesearch-python + BeautifulSoup.
+"""
+
 import re
-import httpx
-from bs4 import BeautifulSoup
-from googlesearch import search
+import json
 
 from agents.base_agent import BaseAgent
 from core.models import AgentCommand, AgentResult
@@ -13,6 +16,14 @@ from core.database import insert_lead, init_db
 # Configuración por país
 # ──────────────────────────────────────────────────────────────────────────────
 
+PAIS_NOMBRE = {
+    "AR": "Argentina",
+    "CL": "Chile",
+    "UY": "Uruguay",
+    "PY": "Paraguay",
+    "ES": "España",
+}
+
 CIUDADES = {
     "AR": "Buenos Aires",
     "CL": "Santiago",
@@ -21,32 +32,29 @@ CIUDADES = {
     "ES": "Madrid",
 }
 
-HASHTAGS = {
-    "AR": "#arquitecturaargentina",
-    "CL": "#arquitecturachile",
-    "UY": "#arquitecturauruguay",
-    "PY": "#arquitecturaparaguay",
-    "ES": "#arquitecturaespana",
-}
-
-# tld y lang para googlesearch-python según el spec del skill
-GOOGLE_CONFIG = {
-    "AR": {"tld": "com.ar", "lang": "es"},
-    "CL": {"tld": "cl",     "lang": "es"},
-    "UY": {"tld": "com.uy", "lang": "es"},
-    "PY": {"tld": "com.py", "lang": "es"},
-    "ES": {"tld": "es",     "lang": "es"},
-}
-
 EMAIL_REGEX = re.compile(
     r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
 )
 
-BROWSER_UA = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/124.0.0.0 Safari/537.36"
-)
+# Queries de búsqueda por tipo de objetivo
+QUERIES_POR_TIPO = {
+    "estudio": [
+        "estudios de arquitectura {ciudad} {pais} email contacto sitio web",
+        "arquitectos {ciudad} {pais} contacto email estudio profesional",
+    ],
+    "colegio": [
+        "colegio de arquitectos {pais} email contacto sede",
+        "consejo profesional arquitectos {pais} email contacto",
+    ],
+    "asociacion": [
+        "asociacion arquitectos {pais} email contacto",
+        "federacion arquitectos {pais} email gremio contacto",
+    ],
+    "universidad": [
+        "facultad arquitectura {pais} email contacto departamento",
+        "universidad carrera arquitectura {ciudad} {pais} email",
+    ],
+}
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -55,6 +63,7 @@ BROWSER_UA = (
 
 class ScraperAgent(BaseAgent):
     name = "scraper"
+    task_type = "search"   # activa el budget de 800 tokens en call_search
 
     # ── Método principal ──────────────────────────────────────────────────────
 
@@ -62,30 +71,26 @@ class ScraperAgent(BaseAgent):
         await self.set_active()
 
         pais = command.params.get("pais", "AR").upper()
-        query = command.params.get("query")
+        tipo = command.params.get("tipo", "estudio")
         ciudad = CIUDADES.get(pais, pais)
+        nombre_pais = PAIS_NOMBRE.get(pais, pais)
 
-        if not query:
-            query = f"estudio de arquitectura {ciudad}"
+        await self.log(f"Iniciando búsqueda de {tipo}s en {nombre_pais} ({ciudad})...")
 
-        pais_nombre = {
-            "AR": "Argentina", "CL": "Chile", "UY": "Uruguay",
-            "PY": "Paraguay", "ES": "España",
-        }.get(pais, pais)
+        # Construir queries según el tipo de objetivo
+        queries = QUERIES_POR_TIPO.get(tipo, QUERIES_POR_TIPO["estudio"])
+        queries = [q.format(ciudad=ciudad, pais=nombre_pais) for q in queries]
 
-        await self.log(f"● iniciando búsqueda en {pais_nombre}...")
+        todos_los_leads: list[dict] = []
 
-        # Lanzar Google e Instagram en paralelo
-        google_leads, instagram_leads = await asyncio.gather(
-            self._google_search(query, pais, max_results=15),
-            self._instagram_scrape(pais, max_results=10),
-        )
+        for query in queries:
+            leads = await self._search_and_parse(query, pais)
+            todos_los_leads.extend(leads)
 
-        # Combinar y deduplicar por empresa (case-insensitive)
-        todos = google_leads + instagram_leads
+        # Deduplicar por empresa (case-insensitive)
         seen: set[str] = set()
         leads_unicos: list[dict] = []
-        for lead in todos:
+        for lead in todos_los_leads:
             key = lead["empresa"].lower().strip()
             if key and key not in seen:
                 seen.add(key)
@@ -95,14 +100,13 @@ class ScraperAgent(BaseAgent):
             await self.set_inactive()
             return AgentResult(
                 success=False,
-                message="Sin resultados",
+                message="Sin resultados para el país solicitado",
                 data={"pais": pais, "total": 0},
             )
 
         # Asegurar que la DB existe antes de insertar
         await init_db()
 
-        # Guardar en la base de datos
         guardados = 0
         for lead_data in leads_unicos:
             db_payload = {
@@ -110,11 +114,11 @@ class ScraperAgent(BaseAgent):
                 "empresa":   lead_data.get("empresa", ""),
                 "email":     lead_data.get("email"),
                 "pais":      lead_data.get("pais", pais),
-                "fuente":    lead_data.get("fuente", "Google"),
+                "fuente":    "compound-beta",
                 "estado":    "nuevo",
-                "score":     lead_data.get("score", 0.0),
+                "score":     0.0,
                 "web":       lead_data.get("web"),
-                "instagram": lead_data.get("instagram"),
+                "instagram": None,
                 "notas":     None,
             }
             try:
@@ -122,193 +126,128 @@ class ScraperAgent(BaseAgent):
                 if row_id:
                     guardados += 1
             except Exception as exc:
-                await self.log(f"Error guardando lead '{lead_data.get('empresa')}': {exc}", "err")
+                await self.log(
+                    f"Error guardando lead '{lead_data.get('empresa')}': {exc}", "err"
+                )
 
-        await self.log(f"✓ {guardados} leads guardados en base de datos", "ok")
+        await self.log(f"{guardados} leads guardados en base de datos", "ok")
         await self.set_inactive()
 
         return AgentResult(
             success=True,
-            message=f"{guardados} leads encontrados y guardados",
+            message=f"{guardados} leads encontrados y guardados en {nombre_pais}",
             data={
                 "pais": pais,
                 "total": guardados,
-                "google": len(google_leads),
-                "instagram": len(instagram_leads),
+                "encontrados": len(leads_unicos),
             },
         )
 
-    # ── Google Search ─────────────────────────────────────────────────────────
+    # ── Búsqueda + parseo ─────────────────────────────────────────────────────
 
-    async def _google_search(self, query: str, pais: str, max_results: int = 15) -> list:
-        ciudad = CIUDADES.get(pais, "")
-        config = GOOGLE_CONFIG.get(pais, {"tld": "com", "lang": "es"})
-        full_query = f'"{query}" {ciudad} arquitectura contacto'
-
-        await self.log(f'● Google: buscando "{query}"')
-
-        urls: list[str] = []
+    async def _search_and_parse(self, query: str, pais: str) -> list[dict]:
+        """
+        Llama a compound-beta con la query y luego pide al LLM que extraiga
+        los leads como JSON estructurado.
+        """
+        # 1. Búsqueda web via compound-beta (Brave Search integrado)
         try:
-            # googlesearch.search es síncrono — correrlo en un executor
-            loop = asyncio.get_event_loop()
-            raw_urls = await loop.run_in_executor(
-                None,
-                lambda: list(
-                    search(
-                        full_query,
-                        num_results=max_results,
-                        lang=config["lang"],
-                    )
-                ),
-            )
-            # Filtrar URLs con dominio válido
-            for u in raw_urls:
-                if u and u.startswith("http") and "." in u:
-                    urls.append(u)
+            raw_text = await self.call_search(query)
         except Exception as exc:
-            await self.log(f"Error en googlesearch: {exc}", "err")
+            await self.log(f"Error en call_search: {exc}", "err")
             return []
 
-        leads: list[dict] = []
-        seen_domains: set[str] = set()
-
-        async with httpx.AsyncClient(
-            headers={"User-Agent": BROWSER_UA},
-            follow_redirects=True,
-            timeout=10,
-        ) as client:
-            for url in urls:
-                # Deduplicar por dominio
-                try:
-                    from urllib.parse import urlparse
-                    domain = urlparse(url).netloc.lower().lstrip("www.")
-                except Exception:
-                    domain = url
-
-                if domain in seen_domains:
-                    continue
-                seen_domains.add(domain)
-
-                try:
-                    resp = await client.get(url)
-                    resp.raise_for_status()
-                    html = resp.text
-                except Exception as exc:
-                    await self.log(f"Error GET {url}: {exc}", "warn")
-                    await asyncio.sleep(2)
-                    continue
-
-                soup = BeautifulSoup(html, "html.parser")
-
-                # Extraer título de página
-                titulo = ""
-                tag_title = soup.find("title")
-                if tag_title and tag_title.string:
-                    titulo = tag_title.string.strip()
-
-                # Nombre de empresa desde el título (primera parte antes de | o —)
-                empresa = re.split(r"[|\-–—]", titulo)[0].strip() if titulo else domain
-
-                # Emails vía regex sobre el texto completo
-                emails_encontrados = EMAIL_REGEX.findall(html)
-                email_limpio = emails_encontrados[0] if emails_encontrados else None
-
-                lead = {
-                    "nombre":    empresa,
-                    "empresa":   empresa,
-                    "email":     email_limpio,
-                    "pais":      pais,
-                    "fuente":    "Google",
-                    "score":     0.0,
-                    "web":       url,
-                    "instagram": None,
-                }
-                leads.append(lead)
-                await self.log(f"✓ {empresa} — {url}", "ok")
-
-                # Rate limit
-                await asyncio.sleep(2)
-
-        return leads
-
-    # ── Instagram Scrape ──────────────────────────────────────────────────────
-
-    async def _instagram_scrape(self, pais: str, max_results: int = 10) -> list:
-        hashtag_raw = HASHTAGS.get(pais, "#arquitectura")
-        hashtag = hashtag_raw.lstrip("#")
-
-        await self.log(f"● Instagram: buscando {hashtag_raw}")
-
-        url = f"https://www.instagram.com/explore/tags/{hashtag}/"
-        headers = {
-            "User-Agent": BROWSER_UA,
-            "Accept-Language": "es-ES,es;q=0.9",
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        }
-
-        try:
-            async with httpx.AsyncClient(
-                headers=headers,
-                follow_redirects=True,
-                timeout=15,
-            ) as client:
-                resp = await client.get(url)
-                resp.raise_for_status()
-                html = resp.text
-        except Exception as exc:
-            await self.log(f"Instagram bloqueado o sin respuesta: {exc}", "warn")
+        if not raw_text or len(raw_text.strip()) < 20:
+            await self.log("Respuesta vacía de compound-beta", "warn")
             return []
 
-        leads: list[dict] = []
+        # 2. Pedirle al LLM que extraiga los leads como JSON
+        parse_prompt = f"""Del siguiente texto con resultados de búsqueda sobre estudios de arquitectura,
+extraé todos los estudios o profesionales que puedas identificar.
+
+TEXTO:
+{raw_text}
+
+Respondé ÚNICAMENTE con un array JSON válido. Cada elemento debe tener estos campos:
+- nombre: nombre del profesional o contacto (string, puede ser vacío "")
+- empresa: nombre del estudio o empresa (string, requerido)
+- email: email de contacto si aparece (string o null)
+- web: URL del sitio web si aparece (string o null)
+- pais: código de país "{pais}" (siempre este valor)
+
+Ejemplo de formato:
+[
+  {{"nombre": "Juan Pérez", "empresa": "Estudio Pérez Arquitectos", "email": "info@estudio.com", "web": "https://estudio.com", "pais": "{pais}"}},
+  {{"nombre": "", "empresa": "ARQ Studio", "email": null, "web": "https://arqstudio.com.ar", "pais": "{pais}"}}
+]
+
+Si no encontrás ningún estudio, respondé con [].
+NO incluyas texto antes ni después del JSON."""
 
         try:
-            soup = BeautifulSoup(html, "html.parser")
-            texto_completo = soup.get_text(" ", strip=True)
-
-            # Buscar handles de Instagram (@nombre) en el HTML
-            handles_encontrados = re.findall(r'@([\w.]{3,30})', texto_completo)
-
-            # También buscar en atributos href de <a> apuntando a perfiles
-            for a_tag in soup.find_all("a", href=True):
-                href = a_tag["href"]
-                match = re.match(r'^/([\w.]{3,30})/?$', href)
-                if match:
-                    handles_encontrados.append(match.group(1))
-
-            # Filtrar handles que parezcan relacionados a arquitectura / estudio
-            palabras_clave = {"estudio", "arquitectura", "arquitecto", "arq", "studio", "diseno", "diseño"}
-            handles_filtrados: list[str] = []
-            seen_handles: set[str] = set()
-
-            for handle in handles_encontrados:
-                h_lower = handle.lower()
-                if h_lower in seen_handles:
-                    continue
-                if any(kw in h_lower for kw in palabras_clave):
-                    seen_handles.add(h_lower)
-                    handles_filtrados.append(handle)
-                if len(handles_filtrados) >= max_results:
-                    break
-
-            for handle in handles_filtrados:
-                lead = {
-                    "nombre":    "",
-                    "empresa":   handle,
-                    "email":     None,
-                    "pais":      pais,
-                    "fuente":    "Instagram",
-                    "score":     0.0,
-                    "web":       None,
-                    "instagram": handle,
-                }
-                leads.append(lead)
-                await self.log(f"✓ @{handle} — Instagram", "ok")
-                await asyncio.sleep(3)  # Rate limit
-
+            raw_json = await self.call_llm(parse_prompt, task_type="enrich")
         except Exception as exc:
-            await self.log(f"Error parseando Instagram: {exc}", "warn")
-            return []
+            await self.log(f"Error al parsear resultados con LLM: {exc}", "err")
+            return self._fallback_email_extract(raw_text, pais)
 
+        # Limpiar bloques ```json si los hay
+        raw_json = raw_json.strip()
+        raw_json = re.sub(r"^```json\s*\n?", "", raw_json)
+        raw_json = re.sub(r"\n?```\s*$", "", raw_json)
+
+        # Extraer el array JSON del texto (por si viene con texto extra)
+        match = re.search(r"\[.*\]", raw_json, re.DOTALL)
+        if match:
+            raw_json = match.group(0)
+
+        try:
+            leads = json.loads(raw_json)
+        except json.JSONDecodeError as exc:
+            await self.log(f"JSON inválido del LLM: {exc} — usando fallback regex", "warn")
+            return self._fallback_email_extract(raw_text, pais)
+
+        if not isinstance(leads, list):
+            await self.log("El LLM no devolvió una lista — usando fallback regex", "warn")
+            return self._fallback_email_extract(raw_text, pais)
+
+        # Validar y limpiar cada lead
+        resultado: list[dict] = []
+        for item in leads:
+            if not isinstance(item, dict):
+                continue
+            empresa = (item.get("empresa") or "").strip()
+            if not empresa:
+                continue
+            resultado.append({
+                "nombre":  (item.get("nombre") or "").strip(),
+                "empresa": empresa,
+                "email":   item.get("email") or None,
+                "web":     item.get("web") or None,
+                "pais":    pais,
+            })
+            await self.log(f"Lead extraído: {empresa}", "ok")
+
+        return resultado
+
+    # ── Fallback: extraer emails via regex si el JSON falla ──────────────────
+
+    def _fallback_email_extract(self, text: str, pais: str) -> list[dict]:
+        """
+        Extrae emails del texto crudo usando regex como último recurso.
+        Devuelve un lead genérico por cada email único encontrado.
+        """
+        emails = list(dict.fromkeys(EMAIL_REGEX.findall(text)))
+        leads = []
+        for email in emails[:10]:
+            domain = email.split("@")[-1]
+            empresa = domain.split(".")[0].capitalize()
+            leads.append({
+                "nombre":  "",
+                "empresa": empresa,
+                "email":   email,
+                "web":     None,
+                "pais":    pais,
+            })
         return leads
 
 

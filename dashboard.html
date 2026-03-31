@@ -3,216 +3,374 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SoyLeo AI — Email Marketing Suite</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>SoyLeo AI — SDR Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e0e0e;
-    --surface: #161616;
-    --surface2: #1e1e1e;
-    --border: #2a2a2a;
-    --yellow: #FFD700;
-    --yellow-dim: #3a3000;
-    --text: #e8e8e0;
-    --muted: #666;
-    --green: #4ade80;
-    --red: #f87171;
-    --blue: #60a5fa;
-    --font-head: 'Syne', sans-serif;
-    --font-mono: 'DM Mono', monospace;
+    --bg:        #0d1117;
+    --sidebar:   #161c2d;
+    --card:      #1a2236;
+    --card2:     #202840;
+    --border:    #2a3550;
+    --border2:   #334060;
+    --yellow:    #f5c842;
+    --yellow-bg: rgba(245,200,66,0.08);
+    --yellow-glow: rgba(245,200,66,0.18);
+    --text:      #e2e8f0;
+    --muted:     #8392a5;
+    --muted2:    #4a5568;
+    --green:     #48bb78;
+    --green-bg:  rgba(72,187,120,0.1);
+    --red:       #fc8181;
+    --red-bg:    rgba(252,129,129,0.1);
+    --blue:      #63b3ed;
+    --blue-bg:   rgba(99,179,237,0.1);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.45);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.55);
+    --radius:    12px;
+    --radius-sm: 8px;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin:0; padding:0; box-sizing:border-box; }
 
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: var(--font-mono);
+    font-family: 'Inter', sans-serif;
     font-size: 13px;
     height: 100vh;
-    display: grid;
-    grid-template-rows: 48px 1fr;
-    grid-template-columns: 1fr;
+    display: flex;
     overflow: hidden;
   }
 
-  /* HEADER */
-  header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 220px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
     display: flex;
-    align-items: center;
-    padding: 0 20px;
-    gap: 16px;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-md);
+    z-index: 10;
   }
 
-  .logo {
-    font-family: var(--font-head);
-    font-weight: 800;
-    font-size: 15px;
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-title {
+    font-size: 18px;
+    font-weight: 700;
     color: var(--yellow);
     letter-spacing: -0.5px;
   }
 
-  .logo span { color: var(--muted); font-weight: 400; }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+  }
 
-  .status-pill {
+  .sidebar-section {
+    padding: 16px 12px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted2);
+  }
+
+  .nav-item {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 3px 10px;
-    font-size: 11px;
+    gap: 10px;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    margin: 2px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
     color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    width: calc(100% - 16px);
+    text-align: left;
   }
 
-  .dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
-
-  .header-stats {
-    margin-left: auto;
-    display: flex;
-    gap: 20px;
-  }
-
-  .stat {
-    text-align: right;
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  .stat strong {
-    display: block;
-    font-family: var(--font-head);
-    font-size: 16px;
-    font-weight: 700;
+  .nav-item:hover {
+    background: var(--card);
     color: var(--text);
   }
 
-  /* MAIN LAYOUT */
-  main {
-    display: grid;
-    grid-template-columns: 1fr 380px;
+  .nav-item.active {
+    background: var(--yellow-bg);
+    color: var(--yellow);
+    box-shadow: inset 3px 0 0 var(--yellow);
+  }
+
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ws-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .ws-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+
+  .ws-dot.off { background: var(--muted2); animation: none; }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(72,187,120,0.4); }
+    50% { opacity:0.8; box-shadow: 0 0 0 4px rgba(72,187,120,0); }
+  }
+
+  /* ─── MAIN ─── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
 
-  /* LEFT PANEL */
-  .left-panel {
+  /* ─── TOP STATS ─── */
+  .stats-bar {
+    padding: 16px 20px;
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--sidebar);
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+
+  .stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 4px 0 2px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.yellow { color: var(--yellow); }
+  .stat-value.green  { color: var(--green); }
+  .stat-value.blue   { color: var(--blue); }
+
+  .stat-trend {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ─── AGENT STATUS ROW ─── */
+  .agent-row {
+    padding: 10px 20px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .agent-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+  }
+
+  .agent-pill.active {
+    border-color: var(--yellow);
+    color: var(--yellow);
+    background: var(--yellow-bg);
+    box-shadow: 0 0 12px var(--yellow-glow);
+  }
+
+  .agent-pill.error {
+    border-color: var(--red);
+    color: var(--red);
+    background: var(--red-bg);
+  }
+
+  .agent-pill-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--muted2);
+    flex-shrink: 0;
+  }
+
+  .agent-pill.active .agent-pill-dot { background: var(--yellow); }
+  .agent-pill.error  .agent-pill-dot { background: var(--red); }
+
+  /* ─── CONTENT AREA ─── */
+  .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ─── LEFT PANEL ─── */
+  .left-panel {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border-right: 1px solid var(--border);
   }
 
-  /* TOOLBAR */
   .toolbar {
     padding: 12px 16px;
-    background: var(--surface);
+    background: var(--card);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
   }
 
   .toolbar-label {
-    font-family: var(--font-head);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    color: var(--text);
     margin-right: 4px;
   }
 
+  /* ─── BUTTONS ─── */
   .btn {
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--surface2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--card2);
     color: var(--text);
-    font-family: var(--font-mono);
+    font-family: 'Inter', sans-serif;
     font-size: 12px;
+    font-weight: 500;
     cursor: pointer;
     transition: all 0.15s;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
   }
 
   .btn:hover {
     border-color: var(--yellow);
     color: var(--yellow);
+    background: var(--yellow-bg);
+    box-shadow: 0 4px 12px rgba(245,200,66,0.15);
+    transform: translateY(-1px);
   }
+
+  .btn:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
 
   .btn-primary {
     background: var(--yellow);
-    color: #000;
+    color: #0d1117;
     border-color: var(--yellow);
-    font-weight: 500;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(245,200,66,0.3);
   }
 
   .btn-primary:hover {
-    background: #e6c200;
-    color: #000;
-    border-color: #e6c200;
+    background: #f0c030;
+    border-color: #f0c030;
+    color: #0d1117;
+    box-shadow: 0 6px 20px rgba(245,200,66,0.4);
+    transform: translateY(-2px);
   }
 
   .btn-danger {
-    border-color: #3a1a1a;
+    border-color: var(--red-bg);
     color: var(--red);
+    background: var(--red-bg);
   }
 
   .btn-danger:hover {
     border-color: var(--red);
-    background: #1a0a0a;
+    box-shadow: 0 4px 12px rgba(252,129,129,0.2);
   }
-
-  .separator { flex: 1; }
 
   .filter-select {
-    background: var(--surface2);
-    border: 1px solid var(--border);
+    background: var(--card2);
+    border: 1px solid var(--border2);
     color: var(--text);
-    font-family: var(--font-mono);
+    font-family: 'Inter', sans-serif;
     font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 6px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
   }
 
-  /* LEADS TABLE */
+  /* ─── TABLE ─── */
   .table-wrap {
     overflow-y: auto;
+    flex: 1;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
+  table { width:100%; border-collapse: collapse; }
 
-  thead {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
+  thead { position: sticky; top:0; z-index:5; }
 
   th {
-    background: var(--surface);
+    background: var(--card);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
+    padding: 11px 14px;
     text-align: left;
-    font-family: var(--font-head);
     font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
@@ -222,66 +380,64 @@
   }
 
   td {
-    padding: 10px 14px;
-    border-bottom: 1px solid #1a1a1a;
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(42,53,80,0.5);
     vertical-align: middle;
   }
 
-  tr:hover td { background: #131313; }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover td { background: rgba(26,34,54,0.8); }
+  tbody tr.selected td { background: var(--yellow-bg); }
 
-  tr.selected td { background: var(--yellow-dim); }
-
-  .checkbox-cell { width: 32px; }
+  .checkbox-cell { width: 36px; }
 
   input[type="checkbox"] {
     accent-color: var(--yellow);
     cursor: pointer;
-    width: 13px; height: 13px;
+    width: 14px; height: 14px;
   }
 
   .lead-name {
-    font-family: var(--font-head);
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
   }
 
-  .lead-company { color: var(--muted); font-size: 12px; }
+  .lead-company { color: var(--muted); font-size: 12px; margin-top: 1px; }
 
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: 3px 9px;
+    border-radius: 20px;
     font-size: 10px;
-    font-weight: 500;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    box-shadow: var(--shadow-sm);
   }
 
-  .badge-nuevo { background: #1a1a2e; color: var(--blue); border: 1px solid #1e2a4a; }
-  .badge-contactado { background: var(--yellow-dim); color: var(--yellow); border: 1px solid #4a3a00; }
-  .badge-respondio { background: #0a2a1a; color: var(--green); border: 1px solid #0a3a1a; }
-  .badge-descartado { background: #2a0a0a; color: var(--red); border: 1px solid #3a1010; }
+  .badge-nuevo      { background: var(--blue-bg);  color: var(--blue);  border: 1px solid rgba(99,179,237,0.2); }
+  .badge-contactado { background: var(--yellow-bg); color: var(--yellow);border: 1px solid rgba(245,200,66,0.2); }
+  .badge-respondio  { background: var(--green-bg);  color: var(--green); border: 1px solid rgba(72,187,120,0.2); }
+  .badge-descartado { background: var(--red-bg);    color: var(--red);   border: 1px solid rgba(252,129,129,0.2); }
+  .badge-pais       { background: var(--card2);     color: var(--muted); border: 1px solid var(--border2); }
 
-  .source-icon {
+  .source-tag {
     font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 3px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--card2);
+    border: 1px solid var(--border2);
     color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
   }
 
-  .score-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .score-bar { display:flex; align-items:center; gap:7px; }
 
   .score-track {
-    width: 48px; height: 3px;
+    width: 52px; height: 4px;
     background: var(--border);
     border-radius: 2px;
     overflow: hidden;
@@ -289,202 +445,504 @@
 
   .score-fill {
     height: 100%;
-    background: var(--yellow);
+    background: linear-gradient(90deg, var(--yellow), #f0a800);
     border-radius: 2px;
-    transition: width 0.3s;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 6px rgba(245,200,66,0.4);
   }
 
-  .score-num { font-size: 11px; color: var(--muted); min-width: 24px; }
+  .score-num { font-size: 11px; color: var(--muted); min-width: 26px; font-family: 'JetBrains Mono', monospace; }
 
-  /* BULK ACTION BAR */
+  /* ─── LEADS CARDS ─── */
+  .leads-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .lead-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .lead-card:hover { border-color: var(--border2); background: var(--card2); }
+  .lead-card.selected { border-color: var(--yellow); background: var(--yellow-bg); }
+
+  .lead-card-check {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  .lead-card-body { flex: 1; min-width: 0; }
+
+  .lead-card-empresa {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lead-card-email {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lead-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .lead-card-arrow {
+    color: var(--muted2);
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  /* ─── CARD ACCORDION ─── */
+  .lead-card-wrap { display: flex; flex-direction: column; }
+
+  .lead-card-wrap.expanded .lead-card {
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom-color: var(--border2);
+    background: var(--card2);
+  }
+  .lead-card-wrap.expanded .lead-card-arrow { transform: rotate(90deg); }
+
+  .lead-card-expand {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.28s ease;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .lead-card-wrap.expanded .lead-card-expand { max-height: 500px; }
+
+  .expand-inner {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+  }
+  .expand-field { display: flex; flex-direction: column; gap: 4px; }
+  .expand-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted2);
+  }
+  .expand-value { font-size: 13px; color: var(--text); }
+  .expand-value.mono { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 12px; }
+
+  .expand-score-row { display: flex; align-items: center; gap: 10px; }
+  .expand-track { flex: 1; height: 5px; background: var(--border); border-radius: 3px; }
+  .expand-fill  { height: 100%; background: var(--yellow); border-radius: 3px; }
+
+  .expand-actions {
+    display: flex; gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── EMAILS PANEL ─── */
+  .emails-panel {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+  .emails-panel.active { display: flex; }
+
+  .emails-toolbar {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card2);
+    flex-shrink: 0;
+  }
+  .emails-toolbar-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .emails-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .emails-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .email-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .email-item:hover { border-color: var(--border2); }
+  .email-item.sent { opacity: 0.6; }
+
+  .email-item-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    background: var(--card);
+    transition: background 0.15s;
+  }
+  .email-item-header:hover { background: var(--card2); }
+
+  .email-item-empresa {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .email-item-asunto {
+    font-size: 12px;
+    color: var(--muted);
+    flex: 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .email-item-arrow {
+    color: var(--muted2);
+    font-size: 14px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .email-item-wrap.expanded .email-item-header { background: var(--card2); }
+  .email-item-wrap.expanded .email-item-arrow { transform: rotate(90deg); }
+
+  .email-item-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.28s ease;
+  }
+  .email-item-wrap.expanded .email-item-body { max-height: 700px; }
+
+  .email-edit-area {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .email-edit-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted2);
+    margin-bottom: 4px;
+  }
+  .email-edit-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .email-edit-input:focus { border-color: var(--yellow); }
+
+  .email-edit-textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 10px 12px;
+    outline: none;
+    resize: vertical;
+    min-height: 180px;
+    line-height: 1.6;
+    transition: border-color 0.15s;
+  }
+  .email-edit-textarea:focus { border-color: var(--yellow); }
+
+  .email-edit-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .emails-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+  .emails-empty-icon { font-size: 32px; opacity: 0.3; }
+  .emails-empty-text { font-size: 13px; }
+
+  /* ─── BULK BAR ─── */
   .bulk-bar {
     display: none;
     padding: 10px 16px;
-    background: var(--yellow-dim);
-    border-top: 1px solid #4a3a00;
+    background: var(--yellow-bg);
+    border-top: 1px solid rgba(245,200,66,0.2);
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    box-shadow: 0 -4px 16px rgba(245,200,66,0.08);
   }
 
   .bulk-bar.active { display: flex; }
-  .bulk-count { color: var(--yellow); font-size: 12px; font-weight: 500; }
+  .bulk-count { color: var(--yellow); font-size: 12px; font-weight: 600; }
 
-  /* RIGHT PANEL — CHAT */
+  /* ─── RIGHT PANEL — CHAT ─── */
   .right-panel {
-    display: grid;
-    grid-template-rows: 48px 1fr auto;
-    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
     overflow: hidden;
   }
 
   .chat-header {
-    padding: 0 16px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    background: var(--card2);
+    box-shadow: var(--shadow-sm);
   }
 
-  .chat-header-title {
-    font-family: var(--font-head);
-    font-size: 13px;
-    font-weight: 700;
+  .chat-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--yellow-bg);
+    border: 2px solid var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 0 12px var(--yellow-glow);
   }
 
-  .chat-header-sub {
-    font-size: 11px;
-    color: var(--muted);
-    margin-left: auto;
-  }
+  .chat-header-info {}
+  .chat-header-title { font-size: 13px; font-weight: 600; }
+  .chat-header-sub   { font-size: 11px; color: var(--muted); }
 
   .chat-messages {
+    flex: 1;
     overflow-y: auto;
     padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
 
-  .message {
-    max-width: 100%;
-    animation: slideIn 0.2s ease;
-  }
+  .message { animation: fadeUp 0.2s ease; }
 
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .message-agent {
-    align-self: flex-start;
-  }
-
-  .message-user {
-    align-self: flex-end;
-  }
-
-  .message-bubble {
-    padding: 10px 13px;
-    border-radius: 10px;
-    font-size: 12px;
-    line-height: 1.6;
-  }
-
-  .message-agent .message-bubble {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-bottom-left-radius: 3px;
-  }
-
-  .message-user .message-bubble {
-    background: var(--yellow);
-    color: #000;
-    font-weight: 500;
-    border-bottom-right-radius: 3px;
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(8px); }
+    to   { opacity:1; transform: translateY(0); }
   }
 
   .message-label {
     font-size: 10px;
     color: var(--muted);
-    margin-bottom: 4px;
-    padding: 0 2px;
+    margin-bottom: 5px;
+    padding: 0 3px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
   }
 
   .message-agent .message-label { text-align: left; }
-  .message-user .message-label { text-align: right; }
+  .message-user  .message-label { text-align: right; }
 
-  /* Command chips */
+  .message-bubble {
+    display: inline-block;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    max-width: 100%;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .message-agent .message-bubble {
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .message-user {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .message-user .message-bubble {
+    background: var(--yellow);
+    color: #0d1117;
+    font-weight: 500;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 4px 14px rgba(245,200,66,0.25);
+  }
+
+  /* ─── CHIPS ─── */
   .chips {
-    padding: 0 16px 10px;
+    padding: 8px 16px 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
 
   .chip {
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 20px;
-    border: 1px solid var(--border);
-    background: transparent;
+    border: 1px solid var(--border2);
+    background: var(--card2);
     color: var(--muted);
-    font-family: var(--font-mono);
     font-size: 11px;
+    font-weight: 500;
     cursor: pointer;
     transition: all 0.15s;
+    box-shadow: var(--shadow-sm);
   }
 
   .chip:hover {
     border-color: var(--yellow);
     color: var(--yellow);
-    background: var(--yellow-dim);
+    background: var(--yellow-bg);
+    box-shadow: 0 4px 10px rgba(245,200,66,0.15);
+    transform: translateY(-1px);
   }
 
+  /* ─── CHAT INPUT ─── */
   .chat-input-wrap {
     padding: 12px 16px;
     border-top: 1px solid var(--border);
     display: flex;
     gap: 8px;
+    background: var(--card2);
   }
 
   .chat-input {
     flex: 1;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px 13px;
     color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
     resize: none;
-    height: 36px;
+    height: 60px;
+    box-shadow: var(--shadow-sm);
   }
 
-  .chat-input:focus { border-color: var(--yellow); }
+  .chat-input::placeholder { color: var(--muted2); }
+  .chat-input:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px var(--yellow-glow);
+  }
 
   .chat-send {
-    width: 36px; height: 36px;
-    border-radius: 8px;
+    width: 38px; height: 60px;
+    border-radius: var(--radius-sm);
     background: var(--yellow);
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s;
+    transition: all 0.15s;
     flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(245,200,66,0.3);
   }
 
-  .chat-send:hover { background: #e6c200; }
+  .chat-send:hover {
+    background: #f0c030;
+    box-shadow: 0 6px 20px rgba(245,200,66,0.45);
+    transform: translateY(-1px);
+  }
 
-  .chat-send svg { width: 14px; height: 14px; }
+  .chat-send:active { transform: translateY(0); }
+  .chat-send svg { width: 15px; height: 15px; }
 
-  /* LOG overlay */
+  /* ─── LOG PANEL ─── */
   .log-panel {
     display: none;
     position: fixed;
-    bottom: 0; left: 0; right: 380px;
-    height: 160px;
-    background: #0a0a0a;
+    bottom: 0; left: 220px; right: 360px;
+    height: 170px;
+    background: rgba(13,17,23,0.97);
     border-top: 1px solid var(--border);
-    padding: 10px 16px;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 12px 16px;
     overflow-y: auto;
     font-size: 11px;
-    font-family: var(--font-mono);
+    font-family: 'JetBrains Mono', monospace;
     z-index: 100;
+    box-shadow: var(--shadow-lg);
   }
 
   .log-panel.active { display: block; }
-  .log-line { padding: 2px 0; color: var(--muted); }
-  .log-line.ok { color: var(--green); }
-  .log-line.warn { color: var(--yellow); }
-  .log-line.err { color: var(--red); }
+  .log-line         { padding: 2px 0; color: var(--muted); }
+  .log-line.ok      { color: var(--green); }
+  .log-line.warn    { color: var(--yellow); }
+  .log-line.err     { color: var(--red); }
 
-  /* Empty state */
+  /* ─── EMPTY STATE ─── */
   .empty-state {
     display: flex;
     flex-direction: column;
@@ -495,237 +953,602 @@
     color: var(--muted);
   }
 
-  .empty-icon {
-    font-size: 32px;
-    opacity: 0.3;
+  .empty-icon  { font-size: 36px; opacity: 0.25; }
+  .empty-text  { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .empty-title { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .empty-sub   { font-size: 12px; color: var(--muted2); }
+
+  /* ─── REPLIES PANEL ─── */
+  .replies-panel {
+    display: none;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+    z-index: 5;
   }
 
-  .empty-text { font-family: var(--font-head); font-size: 13px; }
-  .empty-sub { font-size: 11px; }
+  .replies-panel.active {
+    display: flex;
+  }
+
+  .replies-header {
+    padding: 16px 20px;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .replies-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .replies-stats {
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .replies-table-wrap {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* Reply classification badges */
+  .badge-interesado     { background: rgba(72,187,120,0.12);  color: #48bb78; border: 1px solid rgba(72,187,120,0.25); }
+  .badge-no-interesado  { background: rgba(252,129,129,0.12); color: #fc8181; border: 1px solid rgba(252,129,129,0.25); }
+  .badge-pedir-info     { background: rgba(99,179,237,0.12);  color: #63b3ed; border: 1px solid rgba(99,179,237,0.25); }
+  .badge-agenda-reunion { background: rgba(245,200,66,0.12);  color: #f5c842; border: 1px solid rgba(245,200,66,0.25); }
+  .badge-spam           { background: rgba(74,85,104,0.25);   color: #8392a5; border: 1px solid rgba(74,85,104,0.4); }
+
+  .reply-preview {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .reply-date {
+    font-size: 11px;
+    color: var(--muted2);
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13,17,23,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    width: 700px;
+    max-width: 95vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: fadeUp 0.18s ease;
+  }
+
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card2);
+  }
+
+  .modal-head-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .modal-close:hover { color: var(--text); background: var(--border); }
+
+  .modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .modal-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .modal-meta-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  .modal-meta-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .modal-meta-value { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  .modal-reply-body {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .modal-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">SoyLeo<span>/</span>AI <span style="font-size:11px;margin-left:4px">email suite</span></div>
-  <div class="status-pill"><span class="dot"></span>sistema activo</div>
-  <div class="header-stats">
-    <div class="stat"><strong id="total-leads">0</strong>leads totales</div>
-    <div class="stat"><strong id="enviados">0</strong>enviados</div>
-    <div class="stat"><strong id="respondieron">0</strong>respondieron</div>
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-title">SoyLeo AI</div>
+    <div class="logo-sub">sdr suite v1.0</div>
   </div>
-</header>
 
-<div id="agent-status-bar" style="background:#1a1a1a;border-bottom:1px solid #333;padding:6px 24px;display:flex;gap:24px;font-size:11px;font-family:monospace;">
-  <span id="status-scraper">○ Scraper — inactivo</span>
-  <span id="status-enricher">○ Enricher — inactivo</span>
-  <span id="status-redactor">○ Redactor — inactivo</span>
-  <span id="status-sender">○ Sender — inactivo</span>
-</div>
+  <div class="sidebar-section">Campañas</div>
+  <button class="nav-item active" onclick="showPanel('leads')">
+    <span class="nav-icon">◈</span> Leads
+  </button>
+  <button class="nav-item" onclick="showPanel('emails')">
+    <span class="nav-icon">✉</span> Emails
+  </button>
+  <button class="nav-item" onclick="showPanel('replies')">
+    <span class="nav-icon">↩</span> Respuestas
+  </button>
 
-<main>
+  <div class="sidebar-section">Sistema</div>
+  <button class="nav-item" onclick="toggleLog()">
+    <span class="nav-icon">⌨</span> Consola
+  </button>
+  <button class="nav-item" onclick="agentCmd('exportar CSV')">
+    <span class="nav-icon">⬇</span> Exportar CSV
+  </button>
 
-  <!-- LEFT: LEADS -->
-  <div class="left-panel">
-    <div class="toolbar">
-      <span class="toolbar-label">Leads</span>
-      <button class="btn btn-primary" onclick="agentCmd('buscar leads en google arquitectura Argentina')">+ Buscar leads</button>
-      <button class="btn" onclick="agentCmd('enriquecer leads nuevos')">Enriquecer</button>
-      <button class="btn" onclick="agentCmd('generar emails para leads seleccionados')">Generar emails</button>
-      <div class="separator"></div>
-      <select class="filter-select" onchange="filterLeads(this.value)">
-        <option value="todos">Todos los paises</option>
-        <option value="AR">Argentina</option>
-        <option value="CL">Chile</option>
-        <option value="UY">Uruguay</option>
-        <option value="PY">Paraguay</option>
-        <option value="ES">España</option>
-      </select>
-      <select class="filter-select" onchange="filterStatus(this.value)">
-        <option value="todos">Todos los estados</option>
-        <option value="nuevo">Nuevo</option>
-        <option value="contactado">Contactado</option>
-        <option value="respondio">Respondio</option>
-      </select>
-      <button class="btn" onclick="toggleLog()" title="Ver log">&#9654; log</button>
+  <div class="sidebar-footer">
+    <div class="ws-status">
+      <div class="ws-dot" id="ws-dot"></div>
+      <span id="ws-label">conectando...</span>
     </div>
+  </div>
+</aside>
 
-    <div class="table-wrap" id="table-wrap">
-      <div class="empty-state" id="empty-state">
-        <div class="empty-icon">&#9678;</div>
-        <div class="empty-text">Sin leads todavia</div>
-        <div class="empty-sub">Escribi "buscar leads" en el chat o usá el boton</div>
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Leads totales</div>
+      <div class="stat-value" id="total-leads">0</div>
+      <div class="stat-trend">base de datos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Emails enviados</div>
+      <div class="stat-value yellow" id="enviados">0</div>
+      <div class="stat-trend">esta semana</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Respondieron</div>
+      <div class="stat-value green" id="respondieron">0</div>
+      <div class="stat-trend">respuestas recibidas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tasa de respuesta</div>
+      <div class="stat-value blue" id="tasa">—</div>
+      <div class="stat-trend">sobre enviados</div>
+    </div>
+  </div>
+
+  <!-- AGENT STATUS -->
+  <div class="agent-row">
+    <div class="agent-pill" id="pill-scraper">
+      <div class="agent-pill-dot"></div> Scraper
+    </div>
+    <div class="agent-pill" id="pill-enricher">
+      <div class="agent-pill-dot"></div> Enricher
+    </div>
+    <div class="agent-pill" id="pill-redactor">
+      <div class="agent-pill-dot"></div> Redactor
+    </div>
+    <div class="agent-pill" id="pill-sender">
+      <div class="agent-pill-dot"></div> Sender
+    </div>
+    <div style="margin-left:auto;">
+      <button class="btn" onclick="loadLeads()" style="font-size:11px;padding:5px 10px">↻ Actualizar</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- LEFT: LEADS TABLE -->
+    <div class="left-panel">
+      <div id="leads-content" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+        <div class="toolbar">
+          <span class="toolbar-label">Leads</span>
+          <select class="filter-select" onchange="filterLeads(this.value)">
+            <option value="todos">Todos los países</option>
+            <option value="AR">🇦🇷 Argentina</option>
+            <option value="CL">🇨🇱 Chile</option>
+            <option value="UY">🇺🇾 Uruguay</option>
+            <option value="PY">🇵🇾 Paraguay</option>
+            <option value="ES">🇪🇸 España</option>
+          </select>
+          <select class="filter-select" onchange="filterStatus(this.value)">
+            <option value="todos">Todos los estados</option>
+            <option value="nuevo">Nuevo</option>
+            <option value="contactado">Contactado</option>
+            <option value="respondio">Respondió</option>
+            <option value="descartado">Descartado</option>
+          </select>
+        </div>
+
+        <div class="table-wrap" id="table-wrap">
+          <div id="empty-state" class="empty-state">
+            <div class="empty-icon">◈</div>
+            <div class="empty-title">Sin leads todavía</div>
+            <div class="empty-sub">Escribí "buscar leads" en el chat para empezar</div>
+          </div>
+          <div id="leads-grid" class="leads-grid" style="display:none"></div>
+        </div>
+
+        <div class="bulk-bar" id="bulk-bar">
+          <span class="bulk-count" id="bulk-count">0 seleccionados</span>
+          <button class="btn btn-danger" onclick="eliminarSeleccionados()">🗑 Eliminar</button>
+          <button class="btn btn-danger" onclick="deselectAll()">✕ Cancelar</button>
+        </div>
       </div>
 
-      <table id="leads-table" style="display:none">
-        <thead>
-          <tr>
-            <th class="checkbox-cell"><input type="checkbox" id="check-all" onchange="toggleAll(this)"></th>
-            <th>Nombre / Estudio</th>
-            <th>Email</th>
-            <th>Pais</th>
-            <th>Fuente</th>
-            <th>Estado</th>
-            <th>Score</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="leads-body"></tbody>
-      </table>
-    </div>
-
-    <div class="bulk-bar" id="bulk-bar">
-      <span class="bulk-count" id="bulk-count">0 seleccionados</span>
-      <button class="btn btn-primary" onclick="agentCmd('enviar emails a leads seleccionados')">Enviar emails</button>
-      <button class="btn" onclick="agentCmd('generar preview de emails para seleccionados')">Preview</button>
-      <button class="btn" onclick="agentCmd('exportar seleccionados a CSV')">Exportar CSV</button>
-      <button class="btn btn-danger" onclick="deselectAll()">Cancelar</button>
-    </div>
-  </div>
-
-  <!-- RIGHT: CHAT -->
-  <div class="right-panel">
-    <div class="chat-header">
-      <div style="width:8px;height:8px;border-radius:50%;background:var(--yellow)"></div>
-      <div class="chat-header-title">Agente Dev</div>
-      <div class="chat-header-sub">interlocutor</div>
-    </div>
-
-    <div class="chat-messages" id="chat-messages">
-      <div class="message message-agent">
-        <div class="message-label">agente</div>
-        <div class="message-bubble">
-          Hola Leo. Sistema listo.<br><br>
-          Puedo buscar leads, generar emails personalizados, filtrar por pais, armar secuencias o enviarte un preview antes de disparar.<br><br>
-          Que hacemos primero?
+      <!-- EMAILS PANEL -->
+      <div class="emails-panel" id="emails-panel">
+        <div class="emails-toolbar">
+          <span class="emails-toolbar-label">✉ Emails redactados</span>
+          <span class="emails-count" id="emails-count">0 emails</span>
+        </div>
+        <div class="emails-list" id="emails-list">
+          <div class="emails-empty">
+            <div class="emails-empty-icon">✉</div>
+            <div class="emails-empty-text">Generá emails desde el chat primero</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="chips" id="chips">
-      <button class="chip" onclick="sendChip(this)">buscar leads Argentina</button>
-      <button class="chip" onclick="sendChip(this)">buscar leads España</button>
-      <button class="chip" onclick="sendChip(this)">generar emails</button>
-      <button class="chip" onclick="sendChip(this)">ver estadisticas</button>
-      <button class="chip" onclick="sendChip(this)">exportar CSV</button>
+    <!-- RIGHT: CHAT -->
+    <div class="right-panel">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-header-info">
+          <div class="chat-header-title">Agente SDR</div>
+          <div class="chat-header-sub">interlocutor activo</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="message message-agent">
+          <div class="message-label">agente</div>
+          <div class="message-bubble">
+            Hola Leo. Sistema listo.<br><br>
+            Puedo buscar leads, generar emails personalizados, filtrar por país, armar secuencias o enviarte un preview antes de disparar.<br><br>
+            ¿Qué hacemos primero?
+          </div>
+        </div>
+      </div>
+
+      <div class="chips" id="chips">
+        <button class="chip" onclick="sendChip(this)">buscar leads Argentina</button>
+        <button class="chip" onclick="sendChip(this)">buscar leads España</button>
+        <button class="chip" onclick="sendChip(this)">generar emails</button>
+        <button class="chip" onclick="sendChip(this)">ver estadísticas</button>
+        <button class="chip" onclick="sendChip(this)">exportar CSV</button>
+      </div>
+
+      <div class="chat-input-wrap">
+        <textarea class="chat-input" id="chat-input" placeholder="Escribí una orden..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+        <button class="chat-send" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0d1117" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <div class="chat-input-wrap">
-      <textarea class="chat-input" id="chat-input" placeholder="Escribi una orden..." rows="1"
-        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
-      <button class="chat-send" onclick="sendMessage()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-        </svg>
-      </button>
+  </div><!-- /content -->
+
+  <!-- REPLIES PANEL (full overlay inside .main) -->
+  <div class="replies-panel" id="replies-panel">
+
+    <div class="replies-header">
+      <span class="replies-title">↩ Respuestas recibidas</span>
+      <button class="btn" style="font-size:11px;padding:5px 10px" onclick="loadReplies()">↻ Actualizar</button>
+    </div>
+
+    <div class="replies-stats">
+      <div class="stat-card">
+        <div class="stat-label">Total respuestas</div>
+        <div class="stat-value" id="replies-total">0</div>
+        <div class="stat-trend">recibidas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Interesados</div>
+        <div class="stat-value green" id="replies-interesados">0</div>
+        <div class="stat-trend">INTERESADO + PEDIR_INFO</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Reuniones agendadas</div>
+        <div class="stat-value yellow" id="replies-reuniones">0</div>
+        <div class="stat-trend">AGENDA_REUNION</div>
+      </div>
+    </div>
+
+    <div class="replies-table-wrap">
+      <div class="empty-state" id="replies-empty" style="display:none">
+        <div class="empty-icon">↩</div>
+        <div class="empty-text">Sin respuestas todavía</div>
+        <div class="empty-sub">Cuando los leads respondan tus emails aparecerán aquí</div>
+      </div>
+
+      <table id="replies-table" style="display:none">
+        <thead>
+          <tr>
+            <th>Lead / Empresa</th>
+            <th>Clasificación</th>
+            <th>Preview</th>
+            <th>Recibido</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="replies-body"></tbody>
+      </table>
+    </div>
+
+  </div><!-- /replies-panel -->
+
+</div><!-- /main -->
+
+<!-- REPLY DETAIL MODAL -->
+<div class="modal-overlay" id="reply-modal" onclick="closeReplyModal(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-head-title" id="modal-title">Respuesta completa</span>
+      <button class="modal-close" onclick="document.getElementById('reply-modal').classList.remove('active')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="modal-meta"></div>
+      <div class="modal-label">Contenido del email</div>
+      <div class="modal-reply-body" id="modal-reply-body"></div>
     </div>
   </div>
+</div>
 
-</main>
+<!-- EMAIL PREVIEW MODAL -->
+<div class="modal-overlay" id="email-modal" onclick="closeEmailModal(event)">
+  <div class="modal-box" style="max-width:580px">
+    <div class="modal-head">
+      <span class="modal-head-title" id="email-modal-title">Borrador de email</span>
+      <button class="modal-close" onclick="document.getElementById('email-modal').classList.remove('active'); activeEmailId=null;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="email-modal-meta"></div>
+      <div class="modal-label" style="margin-bottom:8px">Contenido</div>
+      <div class="modal-reply-body" id="email-modal-body" style="white-space:pre-wrap;font-family:'Inter',sans-serif;line-height:1.6"></div>
+    </div>
+  </div>
+</div>
 
 <!-- LOG PANEL -->
 <div class="log-panel" id="log-panel">
   <div class="log-line ok">[sistema] dashboard iniciado</div>
 </div>
 
+
 <script>
-// ---- DATOS DE PRUEBA ----
+// ─── DEMO DATA ───
 const DEMO_LEADS = [
-  { id:1, nombre:"Martin Gonzalez", empresa:"Estudio MG Arquitectura", email:"contacto@estudiomg.com.ar", pais:"AR", fuente:"Google", estado:"nuevo", score:0.85 },
-  { id:2, nombre:"Valentina Rios", empresa:"RV Arquitectos", email:"info@rvarquitectos.cl", pais:"CL", fuente:"Instagram", estado:"nuevo", score:0.72 },
-  { id:3, nombre:"Carlos Medina", empresa:"Medina & Asociados", email:"carlos@medinaasociados.es", pais:"ES", fuente:"Google", estado:"contactado", score:0.60 },
-  { id:4, nombre:"Sofia Perez", empresa:"SP Diseno", email:"sofi@spdiseno.com.uy", pais:"UY", fuente:"LinkedIn", estado:"respondio", score:0.95 },
-  { id:5, nombre:"Andres Vila", empresa:"Vila Estudio", email:"andres@vilaestudio.com.ar", pais:"AR", fuente:"Google", estado:"nuevo", score:0.78 },
+  { id:1, nombre:"Martin Gonzalez",  empresa:"Estudio MG Arquitectura",  email:"contacto@estudiomg.com.ar",    pais:"AR", fuente:"Google",    estado:"nuevo",      score:0.85 },
+  { id:2, nombre:"Valentina Rios",   empresa:"RV Arquitectos",            email:"info@rvarquitectos.cl",        pais:"CL", fuente:"Instagram", estado:"nuevo",      score:0.72 },
+  { id:3, nombre:"Carlos Medina",    empresa:"Medina & Asociados",        email:"carlos@medinaasociados.es",    pais:"ES", fuente:"Google",    estado:"contactado", score:0.60 },
+  { id:4, nombre:"Sofia Perez",      empresa:"SP Diseño",                 email:"sofi@spdiseno.com.uy",        pais:"UY", fuente:"LinkedIn",  estado:"respondio",  score:0.95 },
+  { id:5, nombre:"Andres Vila",      empresa:"Vila Estudio",              email:"andres@vilaestudio.com.ar",   pais:"AR", fuente:"Google",    estado:"nuevo",      score:0.78 },
 ];
 
 let leads = [];
 let selected = new Set();
+let activeEmailId = null;
 
+// ─── RENDER ───
 function renderLeads(data) {
-  const tbody = document.getElementById('leads-body');
-  const table = document.getElementById('leads-table');
+  const grid = document.getElementById('leads-grid');
   const empty = document.getElementById('empty-state');
 
-  tbody.innerHTML = '';
-
-  if (data.length === 0) {
-    table.style.display = 'none';
+  if (!data || data.length === 0) {
+    grid.style.display = 'none';
     empty.style.display = 'flex';
+    document.getElementById('total-leads').textContent = '0';
     return;
   }
 
-  table.style.display = 'table';
+  grid.style.display = 'flex';
   empty.style.display = 'none';
 
-  data.forEach(lead => {
-    const tr = document.createElement('tr');
-    if (selected.has(lead.id)) tr.classList.add('selected');
-    tr.innerHTML = `
-      <td class="checkbox-cell"><input type="checkbox" ${selected.has(lead.id)?'checked':''} onchange="toggleSelect(${lead.id}, this)"></td>
-      <td>
-        <div class="lead-name">${lead.nombre}</div>
-        <div class="lead-company">${lead.empresa}</div>
-      </td>
-      <td style="color:var(--muted);font-size:12px">${lead.email}</td>
-      <td><span class="badge badge-nuevo" style="font-size:10px">${lead.pais}</span></td>
-      <td><span class="source-icon">${lead.fuente}</span></td>
-      <td><span class="badge badge-${lead.estado}">${lead.estado}</span></td>
-      <td>
-        <div class="score-bar">
-          <div class="score-track"><div class="score-fill" style="width:${lead.score*100}%"></div></div>
-          <span class="score-num">${Math.round(lead.score*100)}</span>
+  grid.innerHTML = data.map(lead => {
+    const isInst = detectarTipo(lead.empresa) === 'institucion';
+    const isSel  = selected.has(lead.id);
+    return `
+      <div class="lead-card-wrap ${expandedId === lead.id ? 'expanded' : ''}" id="lead-wrap-${lead.id}">
+        <div class="lead-card ${isSel ? 'selected' : ''}" id="lead-card-${lead.id}" onclick="handleCardClick(event, ${lead.id})">
+          <input class="lead-card-check" type="checkbox" ${isSel ? 'checked' : ''}
+            onclick="event.stopPropagation(); toggleSelect(${lead.id}, this)">
+          <div class="lead-card-body">
+            <div class="lead-card-empresa">${lead.empresa || '—'}</div>
+            <div class="lead-card-email">${lead.email || 'sin email'}</div>
+            <div class="lead-card-meta">
+              <span class="badge badge-pais">${lead.pais}</span>
+              <span class="badge badge-${lead.estado}">${lead.estado}</span>
+              ${isInst ? '<span style="font-size:10px;color:var(--blue);background:var(--blue-bg);padding:1px 6px;border-radius:4px">institución</span>' : ''}
+            </div>
+          </div>
+          <div class="lead-card-arrow">›</div>
         </div>
-      </td>
-      <td>
-        <button class="btn" style="padding:3px 8px;font-size:11px" onclick="previewEmail(${lead.id})">email</button>
-      </td>
+        <div class="lead-card-expand" id="lead-expand-${lead.id}">
+          <div class="expand-inner">
+            <div class="expand-field">
+              <div class="expand-label">Contacto</div>
+              <div class="expand-value">${lead.nombre || '—'}</div>
+            </div>
+            <div class="expand-field">
+              <div class="expand-label">País</div>
+              <div class="expand-value">${lead.pais || '—'}</div>
+            </div>
+            <div class="expand-field" style="grid-column:1/-1">
+              <div class="expand-label">Email</div>
+              <div class="expand-value mono">${lead.email || '—'}</div>
+            </div>
+            ${lead.web ? `<div class="expand-field" style="grid-column:1/-1">
+              <div class="expand-label">Web</div>
+              <div class="expand-value mono">${lead.web}</div>
+            </div>` : ''}
+            <div class="expand-field">
+              <div class="expand-label">Fuente</div>
+              <div class="expand-value">${lead.fuente || '—'}</div>
+            </div>
+            <div class="expand-field">
+              <div class="expand-label">Score</div>
+              <div class="expand-score-row">
+                <div class="expand-track"><div class="expand-fill" style="width:${lead.score*100}%"></div></div>
+                <span style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace">${Math.round(lead.score*100)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="expand-actions">
+            <button class="btn btn-primary" onclick="event.stopPropagation(); agentCmd('generar email para lead ${lead.id}')">✉ Generar email</button>
+            <button class="btn" onclick="event.stopPropagation(); agentCmd('enriquecer lead ${lead.id}')">◈ Enriquecer</button>
+          </div>
+        </div>
+      </div>
     `;
-    tbody.appendChild(tr);
-  });
+  }).join('');
 
   document.getElementById('total-leads').textContent = leads.length;
+  updateStats();
   updateBulkBar();
 }
 
+let expandedId = null;
+
+function handleCardClick(e, id) {
+  if (e.target.type === 'checkbox') return;
+  const wrap = document.getElementById('lead-wrap-' + id);
+  if (!wrap) return;
+  if (expandedId === id) {
+    // cerrar el que está abierto
+    wrap.classList.remove('expanded');
+    expandedId = null;
+  } else {
+    // cerrar el anterior si existe
+    if (expandedId !== null) {
+      const prev = document.getElementById('lead-wrap-' + expandedId);
+      if (prev) prev.classList.remove('expanded');
+    }
+    wrap.classList.add('expanded');
+    expandedId = id;
+    // hacer scroll suave para que el detalle quede visible
+    setTimeout(() => wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  }
+}
+
+function updateStats() {
+  const enviados    = leads.filter(l => l.estado === 'contactado' || l.estado === 'respondio').length;
+  const respondidos = leads.filter(l => l.estado === 'respondio').length;
+  document.getElementById('enviados').textContent     = enviados;
+  document.getElementById('respondieron').textContent = respondidos;
+  document.getElementById('tasa').textContent         = enviados > 0 ? Math.round(respondidos/enviados*100)+'%' : '—';
+}
+
+// ─── SELECTION ───
 function toggleSelect(id, cb) {
-  if (cb.checked) selected.add(id);
-  else selected.delete(id);
-  const tr = cb.closest('tr');
-  tr.classList.toggle('selected', cb.checked);
+  if (cb.checked) selected.add(id); else selected.delete(id);
+  const card = document.getElementById('lead-card-' + id);
+  if (card) card.classList.toggle('selected', selected.has(id));
   updateBulkBar();
 }
 
 function toggleAll(masterCb) {
-  leads.forEach(l => {
-    if (masterCb.checked) selected.add(l.id);
-    else selected.delete(l.id);
-  });
+  leads.forEach(l => { if (masterCb.checked) selected.add(l.id); else selected.delete(l.id); });
   renderLeads(leads);
 }
 
-function deselectAll() {
-  selected.clear();
-  renderLeads(leads);
-}
+function deselectAll() { selected.clear(); renderLeads(leads); }
 
 function updateBulkBar() {
-  const bar = document.getElementById('bulk-bar');
-  const count = document.getElementById('bulk-count');
-  bar.classList.toggle('active', selected.size > 0);
-  count.textContent = `${selected.size} seleccionado${selected.size !== 1 ? 's' : ''}`;
+  document.getElementById('bulk-bar').classList.toggle('active', selected.size > 0);
+  document.getElementById('bulk-count').textContent = `${selected.size} seleccionado${selected.size !== 1 ? 's' : ''}`;
 }
 
-function filterLeads(pais) {
-  const filtered = pais === 'todos' ? leads : leads.filter(l => l.pais === pais);
-  renderLeads(filtered);
-}
+// ─── FILTERS ───
+function filterLeads(pais)   { renderLeads(pais   === 'todos' ? leads : leads.filter(l => l.pais   === pais)); }
+function filterStatus(estado){ renderLeads(estado  === 'todos' ? leads : leads.filter(l => l.estado === estado)); }
 
-function filterStatus(estado) {
-  const filtered = estado === 'todos' ? leads : leads.filter(l => l.estado === estado);
-  renderLeads(filtered);
-}
-
-// ---- CHAT ----
+// ─── CHAT ───
 function addMessage(text, role) {
   const container = document.getElementById('chat-messages');
   const msg = document.createElement('div');
@@ -739,7 +1562,7 @@ function addMessage(text, role) {
 }
 
 function addLog(text, type = '') {
-  const log = document.getElementById('log-panel');
+  const log  = document.getElementById('log-panel');
   const line = document.createElement('div');
   line.className = `log-line ${type}`;
   line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
@@ -749,23 +1572,18 @@ function addLog(text, type = '') {
 
 function sendMessage() {
   const input = document.getElementById('chat-input');
-  const text = input.value.trim();
+  const text  = input.value.trim();
   if (!text) return;
   input.value = '';
   agentCmd(text);
 }
 
-function sendChip(btn) {
-  agentCmd(btn.textContent);
-}
+function sendChip(btn) { agentCmd(btn.textContent); }
 
 function agentCmd(cmd) {
   addMessage(cmd, 'user');
-  addLog(`orden recibida: "${cmd}"`, 'warn');
-
-  setTimeout(() => {
-    processCommand(cmd.toLowerCase());
-  }, 600);
+  addLog(`orden: "${cmd}"`, 'warn');
+  setTimeout(() => processCommand(cmd.toLowerCase()), 400);
 }
 
 async function processCommand(cmd) {
@@ -773,32 +1591,249 @@ async function processCommand(cmd) {
     await fetch('/api/command', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({text: cmd, selected_leads: [...(selected || [])]})
+      body: JSON.stringify({
+        text: cmd,
+        selected_leads: [...(selected || [])],
+        active_email_id: activeEmailId || null
+      })
     });
   } catch(e) {
     addLog('error: no se pudo conectar al backend', 'err');
+    addMessage('No pude conectarme al servidor. Verificá que esté corriendo.', 'agent');
   }
 }
 
-function previewEmail(id) {
-  const lead = leads.find(l => l.id === id);
-  if (!lead) return;
-  addMessage(`Preview email para ${lead.nombre}:<br><br><em>Asunto: Hola ${lead.nombre.split(' ')[0]}, te cuento algo rapido</em><br><br>Hola ${lead.nombre.split(' ')[0]}, como estas!? Mi nombre es Leo Diaz, soy arquitecto como vos pero con un expertis especial: tambien soy cientifico de datos e ingeniero en machine learning...<br><br>[En produccion: email completo generado por Claude API usando SERVICE_PROFILE.md]`, 'agent');
+const _INSTITUTION_KW = ['colegio','asociación','asociacion','federación','federacion','consejo','universidad','municipio','municipalidad','fundación','fundacion','instituto','camara','cámara','gremio','sindicato','sociedad','agrupacion','agrupación','centro','comision','comisión'];
+
+function detectarTipo(empresa) {
+  if (!empresa) return 'profesional';
+  const e = empresa.toLowerCase();
+  return _INSTITUTION_KW.some(kw => e.includes(kw)) ? 'institucion' : 'profesional';
 }
 
-function toggleLog() {
-  document.getElementById('log-panel').classList.toggle('active');
+async function previewEmail(id) {
+  try {
+    const res = await fetch(`/api/emails/preview/${id}`);
+    if (res.ok) {
+      const data = await res.json();
+      const lead = leads.find(l => l.id === id);
+      const tipo = detectarTipo(lead?.empresa || '');
+      document.getElementById('email-modal-title').textContent = `Email — ${lead?.empresa || `Lead #${id}`}`;
+      document.getElementById('email-modal-meta').innerHTML = `
+        <div class="modal-meta-item"><div class="modal-meta-label">Lead</div><div class="modal-meta-value">${lead?.nombre || '—'}</div></div>
+        <div class="modal-meta-item"><div class="modal-meta-label">Empresa</div><div class="modal-meta-value">${lead?.empresa || '—'}</div></div>
+        <div class="modal-meta-item"><div class="modal-meta-label">País</div><div class="modal-meta-value">${lead?.pais || '—'}</div></div>
+        <div class="modal-meta-item"><div class="modal-meta-label">Tipo</div><div class="modal-meta-value">${tipo === 'institucion' ? '🏛 Institución' : '👤 Profesional'}</div></div>
+      `;
+      document.getElementById('email-modal-body').textContent = data.draft;
+      document.getElementById('email-modal').classList.add('active');
+      activeEmailId = data.email_id || null;
+      return;
+    }
+  } catch {}
+  // Si no hay borrador, pedir al agente que lo genere
+  agentCmd(`genera preview de email para lead ${id}`);
 }
 
-function updateAgentStatus(agent, status, detail) {
-  const el = document.getElementById(`status-${agent}`);
-  if (!el) return;
-  const icon = status === 'activo' ? '●' : status === 'error' ? '✗' : '○';
-  const color = status === 'activo' ? '#FFD700' : status === 'error' ? '#ff4444' : '#666';
-  el.style.color = color;
-  el.textContent = `${icon} ${agent.charAt(0).toUpperCase() + agent.slice(1)} — ${status}${detail ? ': ' + detail : ''}`;
+function closeEmailModal(event) {
+  if (event.target === document.getElementById('email-modal')) {
+    document.getElementById('email-modal').classList.remove('active');
+    activeEmailId = null;
+  }
 }
 
+function toggleLog() { document.getElementById('log-panel').classList.toggle('active'); }
+
+function showPanel(panel) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const repliesPanel  = document.getElementById('replies-panel');
+  const emailsPanel   = document.getElementById('emails-panel');
+  const leadsContent  = document.getElementById('leads-content');
+
+  repliesPanel.classList.remove('active');
+  emailsPanel.classList.remove('active');
+  if (leadsContent) leadsContent.style.display = 'none';
+
+  if (panel === 'replies') {
+    repliesPanel.classList.add('active');
+    loadReplies();
+  } else if (panel === 'emails') {
+    emailsPanel.classList.add('active');
+    loadEmails();
+  } else {
+    if (leadsContent) leadsContent.style.display = 'flex';
+  }
+}
+
+// ─── REPLIES ───
+let replies = [];
+
+const DEMO_REPLIES = [
+  {
+    id: 1,
+    lead_nombre: 'Sofia Perez',
+    lead_empresa: 'SP Diseño',
+    clasificacion: 'INTERESADO',
+    cuerpo: 'Hola Leo, muchas gracias por tu mensaje. Me parece muy interesante lo que ofrecés. Quisiera saber más sobre tus servicios de ML aplicados al diseño arquitectónico.',
+    recibido_en: '2026-03-26T14:30:00'
+  },
+  {
+    id: 2,
+    lead_nombre: 'Martin Gonzalez',
+    lead_empresa: 'Estudio MG Arquitectura',
+    clasificacion: 'AGENDA_REUNION',
+    cuerpo: 'Excelente propuesta. Podríamos tener una llamada la próxima semana para ver cómo implementarlo en nuestro estudio. ¿Tenés disponibilidad el miércoles?',
+    recibido_en: '2026-03-25T09:15:00'
+  },
+  {
+    id: 3,
+    lead_nombre: 'Carlos Medina',
+    lead_empresa: 'Medina & Asociados',
+    clasificacion: 'PEDIR_INFO',
+    cuerpo: '¿Podrías enviarme más información sobre precios y los casos de uso específicos para estudios de arquitectura? Gracias.',
+    recibido_en: '2026-03-24T17:00:00'
+  },
+  {
+    id: 4,
+    lead_nombre: 'Valentina Rios',
+    lead_empresa: 'RV Arquitectos',
+    clasificacion: 'NO_INTERESADO',
+    cuerpo: 'Gracias por contactarte pero por el momento no estamos buscando este tipo de servicios. Quizás en otro momento.',
+    recibido_en: '2026-03-23T11:45:00'
+  },
+];
+
+function classificationLabel(cls) {
+  const map = {
+    'INTERESADO':     'Interesado',
+    'NO_INTERESADO':  'No interesado',
+    'PEDIR_INFO':     'Pedir info',
+    'AGENDA_REUNION': 'Agenda reunión',
+    'SPAM':           'Spam',
+  };
+  return map[cls] || cls;
+}
+
+function classificationBadgeClass(cls) {
+  const map = {
+    'INTERESADO':     'badge-interesado',
+    'NO_INTERESADO':  'badge-no-interesado',
+    'PEDIR_INFO':     'badge-pedir-info',
+    'AGENDA_REUNION': 'badge-agenda-reunion',
+    'SPAM':           'badge-spam',
+  };
+  return map[cls] || 'badge-pais';
+}
+
+function formatReplyDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' }) +
+    ' ' + d.toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit' });
+}
+
+function renderReplies(data) {
+  const tbody   = document.getElementById('replies-body');
+  const table   = document.getElementById('replies-table');
+  const empty   = document.getElementById('replies-empty');
+
+  const total     = data.length;
+  const interesados = data.filter(r => r.clasificacion === 'INTERESADO' || r.clasificacion === 'PEDIR_INFO').length;
+  const reuniones   = data.filter(r => r.clasificacion === 'AGENDA_REUNION').length;
+
+  document.getElementById('replies-total').textContent       = total;
+  document.getElementById('replies-interesados').textContent = interesados;
+  document.getElementById('replies-reuniones').textContent   = reuniones;
+
+  tbody.innerHTML = '';
+
+  if (data.length === 0) {
+    table.style.display = 'none';
+    empty.style.display = 'flex';
+    return;
+  }
+
+  table.style.display = 'table';
+  empty.style.display = 'none';
+
+  data.forEach(reply => {
+    const preview = (reply.cuerpo || '').slice(0, 100) + ((reply.cuerpo || '').length > 100 ? '…' : '');
+    const badgeCls = classificationBadgeClass(reply.clasificacion);
+    const label    = classificationLabel(reply.clasificacion);
+    const dateStr  = formatReplyDate(reply.recibido_en);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="lead-name">${reply.lead_nombre || '—'}</div>
+        <div class="lead-company">${reply.lead_empresa || ''}</div>
+      </td>
+      <td><span class="badge ${badgeCls}">${label}</span></td>
+      <td><div class="reply-preview">${preview || '—'}</div></td>
+      <td><span class="reply-date">${dateStr}</span></td>
+      <td>
+        <button class="btn" style="padding:4px 9px;font-size:11px"
+          onclick='openReplyModal(${JSON.stringify(reply)})'>Ver completo</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function loadReplies() {
+  try {
+    const res = await fetch('/api/replies');
+    if (res.ok) { replies = await res.json(); renderReplies(replies); }
+    else renderReplies(DEMO_REPLIES);
+  } catch { renderReplies(DEMO_REPLIES); }
+}
+
+function openReplyModal(reply) {
+  const badgeCls = classificationBadgeClass(reply.clasificacion);
+  const label    = classificationLabel(reply.clasificacion);
+
+  document.getElementById('modal-title').textContent = `Respuesta — ${reply.lead_nombre}`;
+  document.getElementById('modal-meta').innerHTML = `
+    <div class="modal-meta-item">
+      <div class="modal-meta-label">Lead</div>
+      <div class="modal-meta-value">${reply.lead_nombre || '—'}</div>
+    </div>
+    <div class="modal-meta-item">
+      <div class="modal-meta-label">Empresa</div>
+      <div class="modal-meta-value">${reply.lead_empresa || '—'}</div>
+    </div>
+    <div class="modal-meta-item">
+      <div class="modal-meta-label">Clasificación</div>
+      <div class="modal-meta-value"><span class="badge ${badgeCls}">${label}</span></div>
+    </div>
+    <div class="modal-meta-item">
+      <div class="modal-meta-label">Recibido</div>
+      <div class="modal-meta-value" style="font-family:'JetBrains Mono',monospace;font-size:12px">${formatReplyDate(reply.recibido_en)}</div>
+    </div>
+  `;
+  document.getElementById('modal-reply-body').textContent = reply.cuerpo || '(sin contenido)';
+  document.getElementById('reply-modal').classList.add('active');
+}
+
+function closeReplyModal(event) {
+  if (event.target === document.getElementById('reply-modal')) {
+    document.getElementById('reply-modal').classList.remove('active');
+  }
+}
+
+// ─── AGENT STATUS ───
+function updateAgentStatus(agent, status) {
+  const pill = document.getElementById(`pill-${agent}`);
+  if (!pill) return;
+  pill.className = `agent-pill${status === 'activo' ? ' active' : status === 'error' ? ' error' : ''}`;
+  const dot = pill.querySelector('.agent-pill-dot');
+  const cap = agent.charAt(0).toUpperCase() + agent.slice(1);
+  pill.innerHTML = `<div class="agent-pill-dot"></div> ${cap}`;
+}
+
+// ─── LOAD LEADS ───
 async function loadLeads() {
   try {
     const res = await fetch('/api/leads');
@@ -806,19 +1841,193 @@ async function loadLeads() {
     else renderLeads(DEMO_LEADS);
   } catch { renderLeads(DEMO_LEADS); }
 }
+
 document.addEventListener('DOMContentLoaded', loadLeads);
 
-const ws = new WebSocket('ws://localhost:8000/ws');
+// ─── WEBSOCKET ───
+const ws = new WebSocket(`ws://${window.location.host}/ws`);
+
+ws.onopen = () => {
+  document.getElementById('ws-dot').classList.remove('off');
+  document.getElementById('ws-label').textContent = 'conectado';
+  addLog('WebSocket conectado', 'ok');
+};
+
+ws.onclose = () => {
+  document.getElementById('ws-dot').classList.add('off');
+  document.getElementById('ws-label').textContent = 'desconectado';
+  addLog('WebSocket desconectado', 'err');
+};
+
 ws.onmessage = (event) => {
   const msg = JSON.parse(event.data);
-  if (msg.type === 'log') addLog(msg.text, msg.level || 'info');
-  if (msg.type === 'chat') addMessage(msg.text, 'agent');
-  if (msg.type === 'leads_update') { leads = msg.data; renderLeads(leads); }
-  if (msg.type === 'chips_update') updateChips(msg.chips);
-  if (msg.type === 'stats') updateStats(msg.data);
-  if (msg.type === 'agent_status') updateAgentStatus(msg.agent, msg.status, msg.detail);
+  if (msg.type === 'log')            addLog(msg.text, msg.level || '');
+  if (msg.type === 'chat')           addMessage(msg.text, 'agent');
+  if (msg.type === 'leads_update')   { leads = msg.data; renderLeads(leads); }
+  if (msg.type === 'chips_update')   updateChips(msg.chips);
+  if (msg.type === 'stats')          { /* handled in renderLeads */ }
+  if (msg.type === 'agent_status')   updateAgentStatus(msg.agent, msg.status);
+  if (msg.type === 'replies_update') { replies = msg.data; renderReplies(replies); }
+  if (msg.type === 'email_update') {
+    // Actualizar modal si está mostrando ese email
+    if (activeEmailId === msg.email_id) {
+      document.getElementById('email-modal-title').textContent = `Email — editado`;
+      document.getElementById('email-modal-body').textContent = msg.cuerpo;
+    }
+    loadEmails();
+  }
 };
-ws.onerror = () => addLog('WebSocket desconectado — modo offline', 'warn');
+
+ws.onerror = () => addLog('error en WebSocket', 'err');
+
+// ─── DELETE LEADS ───
+async function eliminarSeleccionados() {
+  if (selected.size === 0) return;
+  const ids = [...selected];
+  if (!confirm(`¿Eliminar ${ids.length} lead(s) seleccionado(s)?`)) return;
+  const r = await fetch('/api/leads', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids })
+  });
+  if (r.ok) {
+    leads = leads.filter(l => !selected.has(l.id));
+    selected.clear();
+    renderLeads(leads);
+    updateBulkBar();
+  }
+}
+
+function updateChips(chipsData) {
+  const container = document.getElementById('chips');
+  container.innerHTML = '';
+  chipsData.forEach(text => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = text;
+    btn.onclick = () => sendChip(btn);
+    container.appendChild(btn);
+  });
+}
+
+// ─── EMAILS PANEL ───
+let emailsData = [];
+let expandedEmailId = null;
+
+async function loadEmails() {
+  try {
+    const r = await fetch('/api/emails/with-leads');
+    if (!r.ok) throw new Error('Error al cargar emails');
+    emailsData = await r.json();
+    renderEmails(emailsData);
+  } catch(e) {
+    console.error('loadEmails:', e);
+  }
+}
+
+function renderEmails(data) {
+  const list  = document.getElementById('emails-list');
+  const count = document.getElementById('emails-count');
+
+  count.textContent = `${data.length} email${data.length !== 1 ? 's' : ''}`;
+
+  if (data.length === 0) {
+    list.innerHTML = `
+      <div class="emails-empty">
+        <div class="emails-empty-icon">✉</div>
+        <div class="emails-empty-text">Generá emails desde el chat primero</div>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = data.map(email => `
+    <div class="email-item-wrap ${email.enviado ? 'sent' : ''} ${expandedEmailId === email.id ? 'expanded' : ''}"
+         id="email-wrap-${email.id}">
+      <div class="email-item">
+        <div class="email-item-header" onclick="toggleEmailExpand(${email.id})">
+          <div class="email-item-empresa">${email.empresa || 'Lead #' + email.lead_id}</div>
+          <div class="email-item-asunto">${email.asunto}</div>
+          ${email.enviado
+            ? '<span style="font-size:10px;color:var(--green);background:var(--green-bg);padding:1px 8px;border-radius:4px;flex-shrink:0">enviado</span>'
+            : '<span style="font-size:10px;color:var(--yellow);background:var(--yellow-bg);padding:1px 8px;border-radius:4px;flex-shrink:0">pendiente</span>'
+          }
+          <div class="email-item-arrow">›</div>
+        </div>
+        <div class="email-item-body">
+          <div class="email-edit-area">
+            <div>
+              <div class="email-edit-label">Asunto</div>
+              <input class="email-edit-input" id="asunto-${email.id}" value="${escapeHtml(email.asunto)}" placeholder="Asunto del email">
+            </div>
+            <div>
+              <div class="email-edit-label">Cuerpo</div>
+              <textarea class="email-edit-textarea" id="cuerpo-${email.id}" placeholder="Cuerpo del email">${escapeHtml(email.cuerpo)}</textarea>
+            </div>
+            <div class="email-edit-actions">
+              ${!email.enviado ? `
+                <button class="btn btn-primary" onclick="saveAndSendEmail(${email.id})">✉ Guardar y enviar</button>
+                <button class="btn" onclick="saveEmail(${email.id})">💾 Guardar borrador</button>
+              ` : '<span style="color:var(--green);font-size:12px">✓ Email enviado</span>'}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleEmailExpand(id) {
+  const wrap = document.getElementById('email-wrap-' + id);
+  if (!wrap) return;
+  if (expandedEmailId === id) {
+    wrap.classList.remove('expanded');
+    expandedEmailId = null;
+  } else {
+    if (expandedEmailId !== null) {
+      const prev = document.getElementById('email-wrap-' + expandedEmailId);
+      if (prev) prev.classList.remove('expanded');
+    }
+    wrap.classList.add('expanded');
+    expandedEmailId = id;
+    setTimeout(() => wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  }
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function saveEmail(id) {
+  const asunto = document.getElementById('asunto-' + id)?.value;
+  const cuerpo = document.getElementById('cuerpo-' + id)?.value;
+  if (!asunto || !cuerpo) return;
+  const r = await fetch(`/api/emails/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ asunto, cuerpo })
+  });
+  if (r.ok) {
+    const email = emailsData.find(e => e.id === id);
+    if (email) { email.asunto = asunto; email.cuerpo = cuerpo; }
+    addMessage('Borrador guardado.', 'assistant');
+  }
+}
+
+async function saveAndSendEmail(id) {
+  await saveEmail(id);
+  const r = await fetch('/api/emails/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email_ids: [id] })
+  });
+  if (r.ok) {
+    addMessage(`Email enviado correctamente.`, 'assistant');
+    await loadEmails();
+  }
+}
+
+
 </script>
 </body>
 </html>

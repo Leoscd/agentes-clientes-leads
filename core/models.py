@@ -41,6 +41,7 @@ class Email(BaseModel):
 class AgentCommand(BaseModel):
     text: str
     selected_leads: List[int] = []
+    active_email_id: Optional[int] = None
     params: dict = {}
 
 

@@ -46,5 +46,13 @@ class WebSocketManager:
             "detail": detail
         })
 
+    async def send_email_update(self, email_id: int, asunto: str, cuerpo: str):
+        await self.broadcast({
+            "type": "email_update",
+            "email_id": email_id,
+            "asunto": asunto,
+            "cuerpo": cuerpo,
+        })
+
 
 ws_manager = WebSocketManager()

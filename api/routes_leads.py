@@ -1,8 +1,8 @@
-from fastapi import APIRouter, HTTPException
-from typing import Optional
+from fastapi import APIRouter, HTTPException, Request
+from typing import List, Optional
 
 from core.models import Lead, LeadEstado
-from core.database import get_leads, insert_lead, update_lead_estado
+from core.database import delete_leads, get_leads, insert_lead, update_lead_estado
 
 router = APIRouter(prefix="/leads", tags=["leads"])
 
@@ -34,10 +34,24 @@ async def patch_estado(lead_id: int, body: dict):
     return {"ok": True, "lead_id": lead_id, "estado": estado}
 
 
+@router.delete("")
+async def delete_leads_bulk(request: Request):
+    ids = None
+    try:
+        body = await request.json()
+        ids = body.get("ids") or None
+    except Exception:
+        ids = None
+    if ids is not None and not isinstance(ids, list):
+        raise HTTPException(status_code=422, detail="'ids' debe ser una lista de enteros")
+    await delete_leads(ids)
+    return {"ok": True, "borrados": ids if ids else "todos"}
+
+
 @router.delete("/{lead_id}")
 async def delete_lead(lead_id: int):
-    await update_lead_estado(lead_id, LeadEstado.descartado.value)
-    return {"ok": True, "lead_id": lead_id, "estado": "descartado"}
+    await delete_leads([lead_id])
+    return {"ok": True, "lead_id": lead_id}
 
 
 @router.get("/stats")

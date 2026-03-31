@@ -27,6 +27,7 @@ class StateManager:
             "redactor": AgentStatus.INACTIVO,
             "sender": AgentStatus.INACTIVO,
             "reply_handler": AgentStatus.INACTIVO,
+            "scheduler": AgentStatus.INACTIVO,
         }
         self.context: Dict[str, Any] = {}
 

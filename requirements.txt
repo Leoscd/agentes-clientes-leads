@@ -13,6 +13,9 @@ pydantic-settings==2.5.2
 # IA — Gemini
 google-generativeai==0.8.3
 
+# IA — Groq (fallback, free tier: 14400 req/day, 6000 tokens/min, Llama 3.3 70B)
+groq==0.13.0
+
 # Gmail API
 google-auth==2.35.0
 google-auth-oauthlib==1.2.1

@@ -16,9 +16,25 @@ _EMAILS_DRAFT_DIR = _PROJECT_ROOT / "data" / "emails_draft"
 # Países que usan "vos"
 _PAISES_VOS = {"AR", "UY"}
 
+# Firma estática que se agrega al final de cada email generado
+_SIGNATURE = """\
+
+--
+Leo Díaz
+soyleoai.com | ig: @soy.leo_ai | linkedin.com/in/leo-iml"""
+
+# Palabras clave que indican que el lead es una institución (no un estudio privado)
+_INSTITUTION_KEYWORDS = {
+    "colegio", "asociación", "asociacion", "federación", "federacion",
+    "consejo", "universidad", "municipio", "municipalidad", "fundación",
+    "fundacion", "instituto", "camara", "cámara", "gremio", "sindicato",
+    "sociedad", "agrupacion", "agrupación", "centro", "comision", "comisión",
+}
+
 
 class RedactorAgent(BaseAgent):
     name = "redactor"
+    task_type = "email"
 
     def __init__(self):
         super().__init__()
@@ -103,7 +119,7 @@ class RedactorAgent(BaseAgent):
             record = {
                 "lead_id": lead_id,
                 "asunto": email_data["asunto"],
-                "cuerpo": email_data["cuerpo"],
+                "cuerpo": email_data["cuerpo"] + _SIGNATURE,
                 "estrategia": estrategia,
                 "numero_secuencia": numero_secuencia,
             }
@@ -135,6 +151,15 @@ class RedactorAgent(BaseAgent):
     #  _generar_email                                                      #
     # ------------------------------------------------------------------ #
 
+    @staticmethod
+    def _detectar_tipo_lead(empresa: str) -> str:
+        """Devuelve 'institucion' si la empresa parece un colegio/asociación, 'profesional' si no."""
+        empresa_lower = empresa.lower()
+        for kw in _INSTITUTION_KEYWORDS:
+            if kw in empresa_lower:
+                return "institucion"
+        return "profesional"
+
     async def _generar_email(
         self, lead: dict, estrategia: str, numero_secuencia: int
     ) -> dict:
@@ -150,74 +175,97 @@ class RedactorAgent(BaseAgent):
         descripcion_breve = lead.get("notas") or ""
         web = lead.get("web") or ""
 
+        # Auto-detectar si es institución y ajustar estrategia
+        tipo_lead = self._detectar_tipo_lead(empresa)
+        estrategia_efectiva = estrategia
+        if tipo_lead == "institucion" and estrategia == "clase_gratis":
+            estrategia_efectiva = "taller_gratis"
+
         # ---- System prompt -----------------------------------------------
-        system_prompt = f"""Sos el asistente de escritura de Leo Diaz, arquitecto y ML engineer argentino \
-que ayuda a estudios de arquitectura a implementar IA en sus procesos.
+        system_prompt = f"""Sos Leo Diaz escribiendo un email en primera persona. Leo es arquitecto y ML engineer argentino, \
+y contacta a colegas de su misma profesión para ofrecerles su ayuda con IA.
 
-VOZ Y TONO:
-- Escribís de colega a colega, arquitecto hablando con arquitecto.
-- Tono directo, cálido y concreto — sin palabrería corporativa.
-- Sin emojis bajo ninguna circunstancia.
-- Sin frases de ventas genéricas como "solución integral", "innovación disruptiva", "transformar tu negocio".
+IDENTIDAD Y VOZ:
+- Escribís en primera persona como Leo, no como un asistente.
+- Arquitecto hablando con arquitectos — usás el lenguaje del oficio, no el de un vendedor de software.
+- Tono: cercano, humano, con algo de humor sutil si viene natural. Como un mensaje de un colega que encontró algo útil y quiere compartirlo.
+- Mostrás empatía real: sabés lo que es trabajar en un estudio, las presiones de obra, los planos, los clientes difíciles.
+- Sin emojis. Sin palabrería corporativa. Sin frases hechas de marketing.
 - NUNCA mencionar precios ni planes.
-- El cuerpo del email NO puede superar 120 palabras. Si lo supera, recortá hasta cumplir el límite.
-- Apertura siempre con "Hola {nombre}," si hay nombre, o "Hola," si no hay nombre.
-- NUNCA sonar como vendedor de software o startup.
+- NUNCA sonar como un bot, una startup o un vendedor.
 
-PERSONALIZACIÓN:
-- Usá "{pronombre}" como pronombre de segunda persona para este destinatario ({pais}).
-- Mencioná el nombre del estudio y/o ciudad si están disponibles.
-- Si hay una descripcion_breve del estudio, hacer una referencia específica a su tipo de trabajo.
+LONGITUD Y FORMATO:
+- El cuerpo del email debe tener entre 150 y 200 palabras. Ni más ni menos.
+- Apertura siempre con "Hola {nombre}," si hay nombre disponible, o "Hola," si no hay nombre. La siguiente oración es SIEMPRE la presentación de Leo.
+- Párrafos cortos (2-3 oraciones máximo cada uno). Fácil de leer en el celular.
+- NO incluyas firma al final del cuerpo, se agrega automáticamente.
 
-ESTRUCTURA DEL EMAIL:
-- Apertura: una oración que conecte con el trabajo del estudio.
-- Desarrollo: en 2-3 oraciones, qué hace Leo y por qué es relevante para estudios de arquitectura.
-- Cierre con exactamente 3 opciones de acción (CTA triple), numeradas del 1 al 3.
-- Firmar con "Leo" al final.
+TIPO DE DESTINATARIO: {"institución (colegio, asociación, federación o entidad gremial)" if tipo_lead == "institucion" else "estudio o profesional independiente"}
+{"- Estás escribiendo a una institución que agrupa arquitectos. Tu propuesta es para sus SOCIOS o MIEMBROS, no solo para la institución. Podés ofrecer una charla, taller o evento." if tipo_lead == "institucion" else "- Estás escribiendo a un colega que trabaja en su propio estudio. Conectá con sus desafíos diarios: tiempo, clientes, documentación, presupuestos."}
+
+PERSONALIZACIÓN OBLIGATORIA:
+- Usá "{pronombre}" como pronombre de segunda persona ({pais}).
+- Mencioná el nombre del estudio/organización de forma natural (no forzada).
+- Si hay descripción del estudio, hacé una referencia genuina a lo que hacen.
+- Si hay ciudad, usala para generar cercanía geográfica o cultural.
+
+ESTRUCTURA:
+1. Apertura + presentación: la primera oración es "Soy Leo Díaz, arquitecto, científico de datos y especialista en Machine Learning." — luego conectá brevemente con la realidad del destinatario como arquitecto/estudio, en no más de 2 oraciones.
+2. Puente: en 2-3 oraciones, contá cómo Leo descubrió la IA siendo arquitecto él mismo y qué puede hacer por ellos.
+3. Propuesta concreta: qué específicamente puede hacer Leo por ellos (mencioná el estudio/institución por nombre).
+4. CTA triple: exactamente 3 opciones numeradas, claras y sin presión.
+5. Cierre: una oración cálida de cierre, sin firma (se agrega automáticamente).
+
+ASUNTO DEL EMAIL:
+- Tiene que ser específico y personal, NO genérico.
+- Evitar: "IA en arquitectura", "descubrí cómo ahorrar tiempo", cualquier cosa que suene a newsletter masivo.
+- Sí funciona: algo que suene a que Leo los conoce, o que genera curiosidad real.
 
 SECUENCIAS:
-- Email 1 (primer contacto): presentación, no mencionar emails anteriores.
-- Email 2 (seguimiento, día 5): referencia breve al email anterior, agregar un dato o ejemplo nuevo, brevísimo.
-- Email 3 (cierre suave, día 10): última vez que escribe por ahora, dejar la puerta abierta con link a soyleoai.com.
+- Email 1 (primer contacto): presentación genuina, sin mencionar emails anteriores.
+- Email 2 (seguimiento, día 5): retomá brevemente con un dato nuevo o ejemplo concreto. Tono todavía más casual.
+- Email 3 (cierre suave, día 10): último intento, dejá la puerta abierta. Sin presión.
 
 ESTRATEGIAS DE CTA:
-- "clase_gratis": las 3 opciones giran en torno a acceso a una clase grabada gratuita de 30 min sobre IA en arquitectura.
-- "diagnostico": las 3 opciones son variantes de una llamada de diagnóstico gratuito de 20 min para ver qué automatizar en el estudio.
+- "clase_gratis": las 3 opciones ofrecen acceso a una clase grabada gratuita de 30 min sobre IA aplicada a arquitectura.
+- "taller_gratis": las 3 opciones proponen una charla/taller gratuito de 45 min para los socios de la institución, con casos reales de IA en estudios de arquitectura.
+- "diagnostico": las 3 opciones son variantes de una llamada de diagnóstico gratuita de 20 min para ver qué automatizar.
 - "ver_web": las 3 opciones llevan a explorar casos de uso en soyleoai.com o Instagram @soy.leo_ai.
 
-CONTEXTO DE LEO:
+CONTEXTO SOBRE LEO:
 {self._service_profile}
 """
 
         # ---- User prompt -------------------------------------------------
         user_prompt = f"""Generá el email con estos datos:
 
-Estudio: {empresa}
+Destinatario: {empresa}
+Tipo: {"institución (colegio/asociación/federación)" if tipo_lead == "institucion" else "estudio o profesional"}
 Nombre del contacto: {nombre if nombre else "(sin nombre)"}
 Ciudad: {ciudad if ciudad else "(sin datos)"}
 País: {pais}
-Descripción del estudio: {descripcion_breve if descripcion_breve else "(sin datos)"}
-Web del estudio: {web if web else "(sin datos)"}
-Estrategia de CTA: {estrategia}
+Descripción: {descripcion_breve if descripcion_breve else "(sin datos)"}
+Web: {web if web else "(sin datos)"}
+Estrategia de CTA: {estrategia_efectiva}
 Número de email en la secuencia: {numero_secuencia}
 
 Devolvé ÚNICAMENTE un JSON válido con exactamente tres claves: "asunto", "cuerpo", "cta".
 No incluyas ningún texto fuera del JSON."""
 
-        # ---- Llamar a Gemini ---------------------------------------------
-        raw = await self.call_gemini(user_prompt, system=system_prompt)
+        # ---- Llamar al LLM (Groq via call_llm) --------------------------
+        raw = await self.call_llm(user_prompt, system=system_prompt, task_type="email")
         email_data = self._parsear_json(raw)
 
         # Validar longitud del cuerpo; si supera 120 palabras, pedir recorte
         word_count = len(email_data.get("cuerpo", "").split())
-        if word_count > 120:
+        if word_count > 220:
             retry_prompt = (
                 f"El cuerpo del email que generaste tiene {word_count} palabras. "
-                f"Recortalo a máximo 120 palabras manteniendo el mismo tono y estructura. "
+                f"Recortalo a entre 150 y 200 palabras manteniendo el mismo tono cálido y empático. "
                 f"Devolvé ÚNICAMENTE el JSON con las claves 'asunto', 'cuerpo', 'cta'.\n\n"
                 f"Email original:\n{raw}"
             )
-            raw2 = await self.call_gemini(retry_prompt)
+            raw2 = await self.call_llm(retry_prompt, task_type="email")
             email_data = self._parsear_json(raw2)
 
         return email_data
@@ -289,7 +337,7 @@ No incluyas ningún texto fuera del JSON."""
 
     @staticmethod
     def _parsear_json(raw: str) -> dict:
-        """Limpia bloques ```json y parsea el JSON de la respuesta de Gemini."""
+        """Limpia bloques ```json y parsea el JSON de la respuesta del LLM."""
         text = raw.strip()
         # Remover bloques ```json ... ```
         text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
@@ -329,6 +377,73 @@ No incluyas ningún texto fuera del JSON."""
 
         path = _EMAILS_DRAFT_DIR / f"lead_{lead_id}.txt"
         path.write_text(contenido, encoding="utf-8")
+
+
+    # ------------------------------------------------------------------ #
+    #  reescribir_email                                                    #
+    # ------------------------------------------------------------------ #
+
+    async def reescribir_email(self, email_id: int, instruccion: str) -> bool:
+        """Reescribe un email existente aplicando la instrucción del usuario."""
+        from core.database import get_emails, update_email, DB_PATH
+        import aiosqlite
+
+        # Obtener email
+        async with aiosqlite.connect(DB_PATH) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute("SELECT * FROM emails WHERE id = ?", (email_id,)) as cur:
+                row = await cur.fetchone()
+        if not row:
+            await self.log(f"email_id={email_id} no encontrado", "err")
+            return False
+
+        email = dict(row)
+        lead_id = email["lead_id"]
+
+        # Obtener lead
+        from core.database import get_leads
+        todos = await get_leads()
+        lead = next((l for l in todos if l["id"] == lead_id), {})
+        empresa = lead.get("empresa", "")
+        pais = lead.get("pais", "AR")
+        pronombre = "vos" if pais in _PAISES_VOS else "tú"
+
+        # Separar cuerpo sin firma para reescribir
+        cuerpo_original = email["cuerpo"]
+        if "\n--\n" in cuerpo_original:
+            cuerpo_sin_firma = cuerpo_original.split("\n--\n")[0].rstrip()
+        else:
+            cuerpo_sin_firma = cuerpo_original
+
+        prompt = f"""Sos Leo Díaz, arquitecto y ML engineer. Tenés este email escrito para {empresa}:
+
+ASUNTO: {email['asunto']}
+CUERPO:
+{cuerpo_sin_firma}
+
+INSTRUCCIÓN: {instruccion}
+
+Reescribí el email aplicando la instrucción. Mantené el mismo destinatario, contexto y propuesta. Usá "{pronombre}" como pronombre. NO incluyas firma al final.
+
+Respondé SOLO con JSON válido:
+{{"asunto": "...", "cuerpo": "..."}}"""
+
+        try:
+            raw = await self.call_llm(prompt, task_type="email")
+            nuevo = self._parsear_json(raw)
+        except Exception as e:
+            await self.log(f"error reescribiendo email {email_id}: {e}", "err")
+            return False
+
+        nuevo_cuerpo = nuevo["cuerpo"] + _SIGNATURE
+        nuevo_asunto = nuevo.get("asunto", email["asunto"])
+
+        await update_email(email_id, nuevo_asunto, nuevo_cuerpo)
+        await self.log(f'✓ email {email_id} reescrito — "{nuevo_asunto}"', "ok")
+
+        from core.websocket_manager import ws_manager
+        await ws_manager.send_email_update(email_id, nuevo_asunto, nuevo_cuerpo)
+        return True
 
 
 # ------------------------------------------------------------------ #

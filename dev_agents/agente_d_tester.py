@@ -123,8 +123,35 @@ def check_python_imports() -> tuple[bool, str]:
     return True, f"{len(py_files)} módulo(s) importados OK"
 
 
+async def check_groq_api() -> tuple[bool, str]:
+    """Realiza un llamado mínimo a Groq para verificar que la API funciona (motor principal)."""
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        return False, "GROQ_API_KEY no está configurada en .env"
+
+    try:
+        from groq import Groq
+        client = Groq(api_key=api_key)
+
+        t0 = time.perf_counter()
+        response = client.chat.completions.create(
+            model="llama-3.1-8b-instant",
+            messages=[{"role": "user", "content": "responde solo la palabra 'ok' en minúsculas"}],
+            max_tokens=10,
+        )
+        latency = time.perf_counter() - t0
+
+        text = response.choices[0].message.content.strip().lower()
+        if "ok" in text:
+            return True, f"llama-3.1-8b-instant — latencia: {latency:.1f}s"
+        else:
+            return False, f"Respuesta inesperada: '{text[:40]}'"
+    except Exception as e:
+        return False, f"{type(e).__name__}: {str(e)[:60]}"
+
+
 async def check_gemini_api() -> tuple[bool, str]:
-    """Realiza un llamado mínimo a Gemini para verificar que la API funciona."""
+    """Realiza un llamado mínimo a Gemini para verificar que la API funciona (fallback)."""
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         return False, "GEMINI_API_KEY no está configurada en .env"
@@ -132,7 +159,7 @@ async def check_gemini_api() -> tuple[bool, str]:
     try:
         import google.generativeai as genai
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-2.0-flash-exp")
+        model = genai.GenerativeModel("gemini-2.0-flash-lite")
 
         t0 = time.perf_counter()
         response = model.generate_content("responde solo la palabra 'ok' en minúsculas")
@@ -140,7 +167,7 @@ async def check_gemini_api() -> tuple[bool, str]:
 
         text = response.text.strip().lower()
         if "ok" in text:
-            return True, f"latencia: {latency:.1f}s"
+            return True, f"gemini-2.0-flash-lite — latencia: {latency:.1f}s"
         else:
             return False, f"Respuesta inesperada: '{text[:40]}'"
     except Exception as e:
@@ -152,8 +179,8 @@ def check_gmail_api() -> tuple[bool, str]:
     Verifica la configuración de Gmail API.
     Solo lectura — no realiza llamadas a la API ni envía nada.
     """
-    credentials_path = ROOT / "credentials.json"
-    token_path = ROOT / "token.json"
+    credentials_path = ROOT / "core" / "credentials.json"
+    token_path = ROOT / "core" / "token.json"
 
     if not credentials_path.exists():
         return False, "credentials.json no encontrado"
@@ -258,22 +285,27 @@ async def main():
     results.append(ok)
     result_line(OK if ok else FAIL, "Imports de agentes", detail)
 
-    # 3. Gemini API
+    # 3. Groq API (motor principal)
+    ok, detail = await check_groq_api()
+    results.append(ok)
+    result_line(OK if ok else FAIL, "Groq API (principal)", detail)
+
+    # 4. Gemini API (fallback)
     ok, detail = await check_gemini_api()
     results.append(ok)
-    result_line(OK if ok else FAIL, f"Gemini API", detail)
+    result_line(OK if ok else FAIL, "Gemini API (fallback)", detail)
 
-    # 4. Gmail API
+    # 5. Gmail API
     ok, detail = check_gmail_api()
     results.append(ok)
     result_line(OK if ok else FAIL, "Gmail API", detail)
 
-    # 5. Base de datos SQLite
+    # 6. Base de datos SQLite
     ok, detail = await check_database()
     results.append(ok)
     result_line(OK if ok else FAIL, "Base de datos SQLite", detail)
 
-    # 6. WebSocket (opcional — no cuenta como fallo)
+    # 7. WebSocket (opcional — no cuenta como fallo)
     ok, detail = await check_websocket()
     if ok is True:
         result_line(OK, "WebSocket", detail)
